@@ -1,10 +1,17 @@
-# SPDX-FileCopyrightText: 2018-2020 Volker Krause <vkrause@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "System Settings"
+SUMMARY = "System configuration and settings application for KDE Plasma"
+DESCRIPTION = "System Settings provides a centralized graphical interface \
+for configuring KDE Plasma workspaces and system preferences. It integrates \
+KDE configuration modules (KCMs) for managing appearance, hardware, input \
+devices, networking, accessibility, regional settings, security and desktop \
+behavior. It also provides searchable configuration categories and KRunner \
+integration for discovering and launching individual settings modules."
+
 HOMEPAGE = "https://invent.kde.org/plasma/systemsettings"
-LICENSE = "GPL-2.0-only"
-LIC_FILES_CHKSUM = "file://LICENSES/GPL-2.0-only.txt;md5=9e2385fe012386d34dcc5c9863070881"
+BUGTRACKER = "https://bugs.kde.org/"
+SECTION = "admin"
+
+LICENSE = "BSD-2-Clause AND CC0-1.0 AND GPL-2.0-or-later AND LGPL-2.0-only AND \
+    (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL)"
 
 inherit plasma6
 
@@ -14,11 +21,11 @@ DEPENDS:append = " \
     kcrash6 \
     kitemviews6 \
     kitemmodels6 \
-    kcmutils6 kcmutils6-native \
+    kcmutils6-native \
     kio6 \
     kservice6 \
     kiconthemes6 \
-    kwidgetsaddons6 \   
+    kwidgetsaddons6 \
     kwindowsystem6 \
     kxmlgui6 \
     kdbusaddons6 \
@@ -27,6 +34,7 @@ DEPENDS:append = " \
     kjobwidgets6 \
     krunner6 \
     kcolorscheme6 \
+    \
     plasma-activities6 \
 "
 
@@ -35,4 +43,5 @@ FILES:${PN} += " \
     ${datadir}/systemsettings \
     ${datadir}/zsh \
     ${datadir}/kglobalaccel \
+    ${datadir}/config.kcfg/systemsettings-config.kcfg \
 "

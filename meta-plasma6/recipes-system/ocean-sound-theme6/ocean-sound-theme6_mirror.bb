@@ -1,9 +1,13 @@
-# SPDX-FileCopyrightText: 2023 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "Ocean Sound Theme"
+SUMMARY = "Ocean sound theme for KDE Plasma"
+DESCRIPTION = "Ocean provides the default sound theme for KDE Plasma, \
+including audio cues for desktop notifications, system events, warnings, \
+errors and other user interface interactions."
+
 HOMEPAGE = "https://invent.kde.org/plasma/ocean-sound-theme"
-LICENSE = "BSD-2-Clause AND CC-BY-SA-4.0"
+BUGTRACKER = "https://bugs.kde.org/"
+SECTION = "multimedia"
+
+LICENSE = "BSD-2-Clause AND CC-BY-SA-4.0 AND CC0-1.0"
 
 inherit plasma6
 

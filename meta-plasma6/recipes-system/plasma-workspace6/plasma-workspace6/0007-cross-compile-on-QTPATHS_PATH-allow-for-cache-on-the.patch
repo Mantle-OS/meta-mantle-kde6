@@ -1,0 +1,28 @@
+From 871f6e8647727ef600437e2a9b295bbc5f5ea993 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 18:53:29 -0600
+Subject: [PATCH] cross compile on QTPATHS_PATH allow for cache on the option
+ to pass in from a builder
+
+Upstream-Status: Pending
+---
+ components/calendar/CMakeLists.txt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/components/calendar/CMakeLists.txt b/components/calendar/CMakeLists.txt
+index bfae0eb..895f3e4 100644
+--- a/components/calendar/CMakeLists.txt
++++ b/components/calendar/CMakeLists.txt
+@@ -47,7 +47,8 @@ target_link_libraries(calendarplugin PRIVATE
+ 
+ ecm_finalize_qml_module(calendarplugin)
+ 
+-set(QTPATHS_PATH "$<TARGET_FILE:${QT_CMAKE_EXPORT_NAMESPACE}::qtpaths>")
++set(QTPATHS_PATH "$<TARGET_FILE:${QT_CMAKE_EXPORT_NAMESPACE}::qtpaths>" CACHE FILEPATH "Path to the runtime qtpaths executable")
++
+ configure_file(kconf_update/migrate-calendar-to-plugin-id.py.in ${CMAKE_CURRENT_BINARY_DIR}/migrate-calendar-to-plugin-id.py.in @ONLY)
+ file(GENERATE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/migrate-calendar-to-plugin-id.py INPUT ${CMAKE_CURRENT_BINARY_DIR}/migrate-calendar-to-plugin-id.py.in)
+ install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/migrate-calendar-to-plugin-id.py DESTINATION ${KDE_INSTALL_KCONFUPDATEDIR})
+-- 
+2.55.0
+

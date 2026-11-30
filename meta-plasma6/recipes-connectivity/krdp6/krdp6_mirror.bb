@@ -1,41 +1,61 @@
-# SPDX-FileCopyrightText: 2024 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "KRdp"
-SUMMARY = "Library and examples for creating an RDP server"
+SUMMARY = "Remote desktop server and RDP library for KDE Plasma"
+DESCRIPTION = "KRdp provides a Remote Desktop Protocol server and library \
+for sharing graphical desktop sessions and enabling remote input. It \
+integrates with KDE Plasma, PipeWire, FreeRDP and the XDG Desktop Portal, \
+providing remote desktop configuration through System Settings, TLS \
+certificate management and user authentication."
+BUGTRACKER = "https://bugs.kde.org/"
 HOMEPAGE = "https://invent.kde.org/plasma/krdp"
-LICENSE = "LGPL-2.1-only OR LGPL-3.0-only"
-LIC_FILES_CHKSUM = " \
-    file://LICENSES/LGPL-2.1-only.txt;md5=41890f71f740302b785c27661123bff5 \
-    file://LICENSES/LGPL-3.0-only.txt;md5=852ecadc0ac7e6f4d7144d5544a3815b \
-"
+SECTION = "connectivity"
 
-inherit plasma6 systemd
+LICENSE = "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND \
+    GPL-2.0-or-later AND LGPL-2.0-or-later AND \
+    (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)"
+
+inherit plasma6 systemd features_check
+
+REQUIRED_DISTRO_FEATURES = "opengl pam systemd wayland"
+
+PACKAGECONFIG[plasma-session] = "-DBUILD_PLASMA_SESSION=ON, -DBUILD_PLASMA_SESSION=OFF, wayland wayland-native qtwayland6-native plasma-wayland-protocols-kf6"
+
+PACKAGECONFIG:append = " plasma-session"
 
 DEPENDS:append = " \
-    qtbase6 \
-    qtwayland6 qtwayland6-native \
-    \
-    kdbusaddons6 \
-    kcmutils6 kcmutils6-native \
-    kstatusnotifieritem6 \
-    kcrash6 \
-    \
     freerdp3 \
+    libei \
+    libpam \
+    libxkbcommon \
+    systemd \
+    \
+    qtdeclarative6 \
+    qtwayland6 \
+    \
+    kirigami6-addons \
+    qtkeychain \
+    \
+    kcmutils6-native \
+    kcrash6 \
+    kdbusaddons6 \
+    kguiaddons6 \
+    kstatusnotifieritem6 \
     \
     kpipewire6 \
-    libxkbcommon \
-    qtkeychain6 \
 "
 
-PACKAGECONFIG[plasma-session] = "-DBUILD_PLASMA_SESSION=ON, -DBUILD_PLASMA_SESSION=OFF, plasma-wayland-protocols-kf6"
-PACKAGECONFIG:append = " \
-    plasma-session \
-"
-
-RDEPENDS:${PN} += " \
+RDEPENDS:${PN}:append = " \
+    openssl-bin \
     xdg-desktop-portal \
+    \
+    kirigami6-addons-qmlplugins \
+    kirigami6-qmlplugins \
+    \
+    xdg-desktop-portal-kde6 \
 "
+
+# ECM expects the systemd root directory when installing user presets.
+KDE6_INSTALL_SYSTEMDUNITDIR = "${systemd_unitdir}"
+
+FILES:${PN}:append = " ${KDE6_INSTALL_KCFGDIR}"
 
 SYSTEMD_SERVICE:${PN} = "app-org.kde.krdpserver.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"

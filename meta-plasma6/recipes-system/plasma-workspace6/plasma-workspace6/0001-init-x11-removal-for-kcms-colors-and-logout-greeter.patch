@@ -1,0 +1,80 @@
+From b11629bd32bde43bc756b5b1e0463be8b4cc4e7d Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 15:56:07 -0600
+Subject: [PATCH] init x11 removal for kcms-colors and logout greeter
+
+Upstream-Status: Pending
+---
+ kcms/colors/CMakeLists.txt    | 13 ++++++++-----
+ logout-greeter/CMakeLists.txt |  1 -
+ 2 files changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/kcms/colors/CMakeLists.txt b/kcms/colors/CMakeLists.txt
+index 1348891..a3fb2a1 100644
+--- a/kcms/colors/CMakeLists.txt
++++ b/kcms/colors/CMakeLists.txt
+@@ -51,7 +51,7 @@ qt_generate_dbus_interface(
+ )
+ message(WARNING "${plasma-accentcolor-service_DBUS_SRCS}")
+ target_sources(plasma-apply-colorscheme PRIVATE ${plasma-accentcolor-service_DBUS_SRCS})
+-target_sources(plasma-apply-colorscheme PRIVATE 
++target_sources(plasma-apply-colorscheme PRIVATE
+     plasma-apply-colorscheme.cpp
+     colorsapplicator.cpp
+     colorsmodel.cpp
+@@ -62,7 +62,6 @@ target_link_libraries(plasma-apply-colorscheme
+     Qt::Core
+     Qt::DBus
+     Qt::Gui
+-    Qt::GuiPrivate
+     KF6::GuiAddons
+     KF6::KCMUtils
+     KF6::I18n
+@@ -70,7 +69,6 @@ target_link_libraries(plasma-apply-colorscheme
+     KF6::DBusAddons
+     KF6::ColorScheme
+     PW::KWorkspace
+-    X11::X11
+ )
+ 
+ kcoreaddons_add_plugin(plasma_accentcolor_service INSTALL_NAMESPACE "kf6/kded")
+@@ -86,7 +84,6 @@ target_sources(plasma_accentcolor_service PRIVATE
+ target_link_libraries(plasma_accentcolor_service
+     Qt::Core
+     Qt::DBus
+-    Qt::GuiPrivate
+     KF6::GuiAddons
+     KF6::KCMUtils
+     KF6::I18n
+@@ -95,9 +92,15 @@ target_link_libraries(plasma_accentcolor_service
+     KF6::DBusAddons
+     KF6::ColorScheme
+     PW::KWorkspace
+-    X11::X11
+ )
+ 
++
++if(HAVE_X11)
++    target_link_libraries(plasma-apply-colorscheme PRIVATE X11::X11 Qt::GuiPrivate)
++    target_link_libraries(plasma_accentcolor_service PRIVATE X11::X11 Qt::GuiPrivate)
++endif()
++
++
+ install(FILES colorssettings.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
+ install(TARGETS plasma-apply-colorscheme DESTINATION ${KDE_INSTALL_BINDIR})
+ install(FILES colorschemes.knsrc DESTINATION ${KDE_INSTALL_KNSRCDIR})
+diff --git a/logout-greeter/CMakeLists.txt b/logout-greeter/CMakeLists.txt
+index 91fc8b2..3f5282b 100644
+--- a/logout-greeter/CMakeLists.txt
++++ b/logout-greeter/CMakeLists.txt
+@@ -21,7 +21,6 @@ target_link_libraries(ksmserver-logout-greeter
+     KF6::Package
+     KF6::WindowSystem
+     KF6::ConfigCore
+-    X11::X11
+     LayerShellQt::Interface
+ )
+ 
+-- 
+2.55.0
+

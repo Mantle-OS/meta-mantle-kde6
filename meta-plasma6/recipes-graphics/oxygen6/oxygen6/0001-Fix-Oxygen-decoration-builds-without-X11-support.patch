@@ -1,0 +1,149 @@
+From 6bcad00717d5445d91421db2469bbf7bf90b72bd Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 00:02:03 -0600
+Subject: [PATCH] Fix Oxygen decoration builds without X11 support
+
+Remove an unused KWindowInfo include and conditionally build the X11-specific window detection dialog using OXYGEN_HAVE_X11. Preserve manual decoration exception configuration on Wayland-only systems.
+
+Upstream-Status: Pending
+---
+ kdecoration/config/CMakeLists.txt            | 8 ++++++--
+ kdecoration/config/oxygenexceptiondialog.cpp | 6 +++++-
+ kdecoration/config/oxygenexceptiondialog.h   | 8 ++++++++
+ kdecoration/oxygensettingsprovider.cpp       | 2 --
+ 4 files changed, 19 insertions(+), 5 deletions(-)
+
+diff --git a/kdecoration/config/CMakeLists.txt b/kdecoration/config/CMakeLists.txt
+index b5df3e2..9e47738 100644
+--- a/kdecoration/config/CMakeLists.txt
++++ b/kdecoration/config/CMakeLists.txt
+@@ -1,7 +1,6 @@
+ set(oxygendecoration_config_SRCS
+     oxygenanimationconfigwidget.cpp
+     oxygenconfigwidget.cpp
+-    oxygendetectwidget.cpp
+     oxygenexceptiondialog.cpp
+     oxygenexceptionlistwidget.cpp
+     oxygenexceptionmodel.cpp
+@@ -10,11 +9,16 @@ set(oxygendecoration_config_SRCS
+ 
+ ki18n_wrap_ui(oxygendecoration_config_SRCS
+    ui/oxygenconfigurationui.ui
+-   ui/oxygendetectwidget.ui
+    ui/oxygenexceptiondialog.ui
+    ui/oxygenexceptionlistwidget.ui
+ )
+ 
++if(OXYGEN_HAVE_X11)
++    list(APPEND oxygendecoration_config_SRCS oxygendetectwidget.cpp)
++    ki18n_wrap_ui(oxygendecoration_config_SRCS ui/oxygendetectwidget.ui)
++endif()
++
++
+ kcoreaddons_add_plugin(kcm_oxygendecoration SOURCES kcm_oxygendecoration.cpp ${oxygendecoration_config_SRCS} INSTALL_NAMESPACE "${KDECORATION_KCM_PLUGIN_DIR}")
+ kconfig_add_kcfg_files(kcm_oxygendecoration ../oxygensettings.kcfgc)
+ target_include_directories(kcm_oxygendecoration PRIVATE ${CMAKE_SOURCE_DIR}/kdecoration ${CMAKE_BINARY_DIR}/kdecoration/)
+diff --git a/kdecoration/config/oxygenexceptiondialog.cpp b/kdecoration/config/oxygenexceptiondialog.cpp
+index c87f105..3b991f2 100644
+--- a/kdecoration/config/oxygenexceptiondialog.cpp
++++ b/kdecoration/config/oxygenexceptiondialog.cpp
+@@ -9,9 +9,9 @@
+ 
+ #include "oxygenexceptiondialog.h"
+ #include "config-oxygen.h"
+-#include "oxygendetectwidget.h"
+ 
+ #if OXYGEN_HAVE_X11
++#include "oxygendetectwidget.h"
+ #include <private/qtx11extras_p.h>
+ #endif
+ 
+@@ -28,8 +28,10 @@ ExceptionDialog::ExceptionDialog(QWidget *parent)
+     // store checkboxes from ui into list
+     m_checkboxes.insert(BorderSize, m_ui.borderSizeCheckBox);
+ 
++#if OXYGEN_HAVE_X11
+     // detect window properties
+     connect(m_ui.detectDialogButton, SIGNAL(clicked()), SLOT(selectWindowProperties()));
++#endif
+ 
+     // connections
+     connect(m_ui.exceptionType, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
+@@ -116,6 +118,7 @@ void ExceptionDialog::updateChanged(void)
+     setChanged(modified);
+ }
+ 
++#if OXYGEN_HAVE_X11
+ //___________________________________________
+ void ExceptionDialog::selectWindowProperties(void)
+ {
+@@ -154,4 +157,5 @@ void ExceptionDialog::readWindowProperties(bool valid)
+     delete m_detectDialog;
+     m_detectDialog = nullptr;
+ }
++#endif
+ }
+diff --git a/kdecoration/config/oxygenexceptiondialog.h b/kdecoration/config/oxygenexceptiondialog.h
+index 34095c6..2ae522a 100644
+--- a/kdecoration/config/oxygenexceptiondialog.h
++++ b/kdecoration/config/oxygenexceptiondialog.h
+@@ -9,6 +9,7 @@
+ // SPDX-License-Identifier: MIT
+ //////////////////////////////////////////////////////////////////////////////
+ 
++#include "config-oxygen.h"
+ #include "oxygen.h"
+ #include "ui_oxygenexceptiondialog.h"
+ 
+@@ -17,7 +18,10 @@
+ 
+ namespace Oxygen
+ {
++
++#if OXYGEN_HAVE_X11
+ class DetectDialog;
++#endif
+ 
+ //* oxygen exceptions list
+ class ExceptionDialog : public QDialog
+@@ -50,11 +54,13 @@ private Q_SLOTS:
+     //* check whether configuration is changed and emit appropriate signal if yes
+     void updateChanged();
+ 
++#if OXYGEN_HAVE_X11
+     //* select window properties from grabbed pointers
+     void selectWindowProperties(void);
+ 
+     //* read properties of selected window
+     void readWindowProperties(bool);
++#endif
+ 
+ private:
+     //* set changed state
+@@ -75,8 +81,10 @@ private:
+     //* internal exception
+     InternalSettingsPtr m_exception;
+ 
++#if OXYGEN_HAVE_X11
+     //* detection dialog
+     DetectDialog *m_detectDialog = nullptr;
++#endif
+ 
+     //* changed state
+     bool m_changed = false;
+diff --git a/kdecoration/oxygensettingsprovider.cpp b/kdecoration/oxygensettingsprovider.cpp
+index 8cc1f4a..4f956fc 100644
+--- a/kdecoration/oxygensettingsprovider.cpp
++++ b/kdecoration/oxygensettingsprovider.cpp
+@@ -12,8 +12,6 @@
+ 
+ #include "oxygenexceptionlist.h"
+ 
+-#include <KWindowInfo>
+-
+ #include <QRegularExpression>
+ #include <QTextStream>
+ 
+-- 
+2.55.0
+

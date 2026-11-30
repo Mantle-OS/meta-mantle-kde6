@@ -1,0 +1,50 @@
+From 32b68b2df057a17c6ab13f7eea1fbf01fb36b647 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 17:17:03 -0600
+Subject: [PATCH] kwindowinfo guard against non x11 builds in menu-importer
+
+Upstream-Status: Pending
+---
+ appmenu/menuimporter.cpp | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/appmenu/menuimporter.cpp b/appmenu/menuimporter.cpp
+index 87d8d8c..a7af13f 100644
+--- a/appmenu/menuimporter.cpp
++++ b/appmenu/menuimporter.cpp
+@@ -13,8 +13,13 @@
+ #include <QDBusMessage>
+ #include <QDBusServiceWatcher>
+ 
+-#include <KWindowInfo>
+ #include <KWindowSystem>
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
++    #include <KWindowInfo>
++#endif
++
++
+ 
+ static constexpr QLatin1StringView DBUS_SERVICE("com.canonical.AppMenu.Registrar");
+ static constexpr QLatin1StringView DBUS_OBJECT_PATH("/com/canonical/AppMenu/Registrar");
+@@ -49,7 +54,7 @@ void MenuImporter::RegisterWindow(WId id, const QDBusObjectPath &path)
+ {
+     if (path.path().isEmpty()) // prevent bad dbusmenu usage
+         return;
+-
++#if KWINDOWSYSTEM_HAVE_X11
+     if (KWindowSystem::isPlatformX11()) {
+         KWindowInfo info(id, NET::WMWindowType, NET::WM2WindowClass);
+         NET::WindowTypes mask = NET::AllTypesMask;
+@@ -61,7 +66,7 @@ void MenuImporter::RegisterWindow(WId id, const QDBusObjectPath &path)
+         }
+         m_windowClasses.insert(id, QString::fromLocal8Bit(info.windowClassClass()));
+     }
+-
++#endif
+     QString service = message().service();
+ 
+     m_menuServices.insert(id, service);
+-- 
+2.55.0
+

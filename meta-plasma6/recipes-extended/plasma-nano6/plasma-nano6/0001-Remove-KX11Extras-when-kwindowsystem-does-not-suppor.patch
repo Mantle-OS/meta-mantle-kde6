@@ -1,0 +1,58 @@
+From d42a97cfbfa22eedcc686beaab5f3c0803645ad1 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 22:37:28 -0600
+Subject: [PATCH] Remove KX11Extras when kwindowsystem does not support it
+
+Upstream-Status: Pending
+---
+ components/fullscreenoverlay.cpp | 19 ++++++++++++-------
+ 1 file changed, 12 insertions(+), 7 deletions(-)
+
+diff --git a/components/fullscreenoverlay.cpp b/components/fullscreenoverlay.cpp
+index aaf4804..0ca6695 100644
+--- a/components/fullscreenoverlay.cpp
++++ b/components/fullscreenoverlay.cpp
+@@ -8,11 +8,15 @@
+ 
+ #include <QStandardPaths>
+ 
+-#include <KX11Extras>
++#include <kwindowsystem.h>
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
++  #include <KX11Extras>
++#endif
++
+ #include <QDebug>
+ #include <QGuiApplication>
+ #include <QScreen>
+-#include <kwindowsystem.h>
+ 
+ #include <KWayland/Client/connection_thread.h>
+ #include <KWayland/Client/plasmashell.h>
+@@ -86,16 +90,17 @@ bool FullScreenOverlay::event(QEvent *e)
+             m_plasmaShellSurface->setSkipTaskbar(true);
+         }
+     } else if (e->type() == QEvent::Expose) {
+-        if (KWindowSystem::isPlatformX11()) {
+-            KX11Extras::setState(winId(), NET::SkipTaskbar | NET::SkipPager);
+-        } else {
++        if(KWindowSystem::isPlatformWayland())
+             if (m_plasmaShellSurface) {
+                 m_plasmaShellSurface->setSkipTaskbar(true);
+                 m_plasmaShellSurface->setSkipSwitcher(true);
+             }
+         }
+-    }
+-
++#if KWINDOWSYSTEM_HAVE_X11
++        else {
++            KX11Extras::setState(winId(), NET::SkipTaskbar | NET::SkipPager);
++        }
++#endif
+     return QQuickWindow::event(e);
+ }
+ 
+-- 
+2.55.0
+

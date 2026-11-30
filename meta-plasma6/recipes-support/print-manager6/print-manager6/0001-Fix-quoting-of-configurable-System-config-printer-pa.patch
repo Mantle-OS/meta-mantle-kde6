@@ -1,0 +1,35 @@
+From c4b9dfad5dd0593b4387ab561bcdbdc505203cb0 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 13:21:10 -0600
+Subject: [PATCH] Fix quoting of configurable System-config-printer package
+ name
+
+Quote SCP_PACKAGE_NAME when generating the compiler definition rather than storing quotation marks in the CMake cache variable.
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d4b0232..ccbbf77 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -101,11 +101,12 @@ set_package_properties(CupsSmb PROPERTIES
+ )
+ 
+ option(SCP_INSTALL "Offer to install System-config-printer with PackageKit if it is not already installed, use -DSCP_INSTALL=off to disable, use -DSCP_PACKAGE_NAME= to set package name." ON)
+-set(SCP_PACKAGE_NAME \"system-config-printer\" CACHE STRING "Single package or comma-separated list of packages needed for a functional System-config-printer on this distribution.")
++set(SCP_PACKAGE_NAME "system-config-printer" CACHE STRING "Single package or comma-separated list of packages needed for a functional System-config-printer on this distribution.")
+ 
+ if(SCP_INSTALL AND PackageKitQt6_FOUND)
+     add_definitions(-DSCP_INSTALL)
+-    add_definitions(-DSCP_PACKAGE_NAME=${SCP_PACKAGE_NAME})
++#    add_definitions(-DSCP_PACKAGE_NAME=${SCP_PACKAGE_NAME})
++    add_compile_definitions("SCP_PACKAGE_NAME=\"${SCP_PACKAGE_NAME}\"")
+ else()
+     set(SCP_INSTALL false)
+ endif()
+-- 
+2.55.0
+

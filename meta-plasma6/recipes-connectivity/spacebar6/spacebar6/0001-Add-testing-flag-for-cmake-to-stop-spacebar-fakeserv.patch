@@ -1,0 +1,29 @@
+From ebe5a9f32f647d20050db5c4936948d43e8d5d03 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 00:47:01 -0600
+Subject: [PATCH] Add testing flag for cmake to stop spacebar fakeserver
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 6ffe103..d901220 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -56,7 +56,10 @@ qcoro_enable_coroutines()
+ add_subdirectory(lib)
+ add_subdirectory(daemon)
+ add_subdirectory(src)
+-add_subdirectory(test)
++
++if(BUILD_TESTING)
++    add_subdirectory(test)
++endif()
+ 
+ ki18n_install(po)
+ 
+-- 
+2.55.0
+

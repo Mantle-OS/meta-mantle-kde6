@@ -1,10 +1,15 @@
-# SPDX-FileCopyrightText: 2017-2020 Volker Krause <vkrause@kde.org>
-# SPDX-FileCopyrightText: 2018 Alistair Francis <alistair.francis@wdc.com>
-# SPDX-FileCopyrightText: 2020-2023 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-# SPDX-License-Identifier: MIT
-SUMMARY = "Plasma library and runtime components"
+SUMMARY = "Core libraries and runtime components for KDE Plasma"
+DESCRIPTION = "Libplasma provides the foundational libraries and runtime \
+infrastructure for KDE Plasma workspaces. It includes C++ APIs and QML \
+components for developing desktop shells, plasmoids, widgets and \
+containments. The framework supports graphical themes, package loading, \
+plugin management, workspace integration and Plasma-specific graphical \
+controls shared across desktop and mobile environments."
+
 HOMEPAGE = "https://invent.kde.org/plasma/libplasma"
+BUGTRACKER = "https://bugs.kde.org/"
 SECTION = "libs"
+
 LICENSE = "LGPL-2.1-only"
 
 inherit plasma6
@@ -12,39 +17,40 @@ inherit features_check
 
 REQUIRED_DISTRO_FEATURES = "opengl wayland"
 
+SRC_URI:append = " \
+    file://0001-no-left-over-x11.patch \
+"
+
 DEPENDS:append = " \
-    plasma-activities6 \
+    wayland wayland-native \
+    wayland-protocols \
     \
-    karchive6 \
-    kcmutils6 kcmutils6-native \
-    kconfigwidgets6 \
-    kdbusaddons6 \
-    kdeclarative6 \
+    qtdeclarative6 \
+    qtwayland6 qtwayland6-native \
+    qtsvg6 \
+    qt5compat6 \
+    \
+    plasma-wayland-protocols-kf6 \
+    \
     kglobalaccel6 \
     kguiaddons6 \
     kiconthemes6 \
     kio6 \
-    kservice6 \
-    ksvg6 \
     kwindowsystem6 \
-    kxmlgui6 \
     knotifications6 \
-    kwayland6 \
+    kpackage6 \
     kirigami6 \
-    \
-    gzip-native \
-    \
-    qtdeclarative6 \
-    qtwayland6-native \
-    virtual/libgl \
-    virtual/egl \
+    ksvg6 \
+    kcolorscheme6 \
+    kwidgetsaddons6 \
 "
 
-PACKAGECONFIG[x11] = "-DWITHOUT_X11=OFF, -DWITHOUT_X11=ON, libxdamage virtual/libx11 libxcb libxcomposite libxfixes libxrender"
-PACKAGECONFIG[coverage] = "-DBUILD_COVERAGE=ON, -DBUILD_COVERAGE=OFF, " 
+PACKAGECONFIG[activities] = "-DENABLE_ACTIVITIES=ON, -DENABLE_ACTIVITIES=OFF, plasma-activities6"
+PACKAGECONFIG[gzip] = "-DGZIP_DESKTOPTHEME_SVG=ON, -DGZIP_DESKTOPTHEME_SVG=OFF, gzip-native"
+PACKAGECONFIG[coverage] = "-DBUILD_COVERAGE=ON, -DBUILD_COVERAGE=OFF"
 PACKAGECONFIG:append = " \
-    ${@bb.utils.filter('DISTRO_FEATURES', 'x11', d)} \
+    activities \
+    gzip \
 "
-FILES:${PN} += " \
-    ${datadir}/plasma/desktoptheme \
-"
+
+FILES:${PN}:append = " ${datadir}/plasma/desktoptheme"

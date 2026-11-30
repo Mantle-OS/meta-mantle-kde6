@@ -1,0 +1,46 @@
+From d169a119fc25111a9ee7dc27944e315c48366aaa Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 18:49:20 -0600
+Subject: [PATCH] Add shared library versioning to Plasma NM
+
+Set SOVERSION and derive the shared library version from PROJECT_VERSION to support runtime and development package separation in OpenEmbedded without hardcoding the Plasma release version.
+
+Upstream-Status: Pending
+---
+ libs/CMakeLists.txt        | 5 ++++-
+ libs/editor/CMakeLists.txt | 5 +++++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/libs/CMakeLists.txt b/libs/CMakeLists.txt
+index eeec696..9590ee4 100644
+--- a/libs/CMakeLists.txt
++++ b/libs/CMakeLists.txt
+@@ -67,7 +67,10 @@ PRIVATE
+ )
+ 
+ target_link_libraries(plasmanm_internal PUBLIC KF6::ModemManagerQt)
+-
++set_target_properties(plasmanm_internal PROPERTIES
++    SOVERSION 6
++    VERSION ${PROJECT_VERSION}
++)
+ ecm_add_qml_module(plasmanm_internal URI org.kde.plasma.networkmanagement GENERATE_PLUGIN_SOURCE DEPENDENCIES "org.kde.networkmanager")
+ 
+ file(GLOB_RECURSE _qml_sources
+diff --git a/libs/editor/CMakeLists.txt b/libs/editor/CMakeLists.txt
+index 77d3cdf..c84c40e 100644
+--- a/libs/editor/CMakeLists.txt
++++ b/libs/editor/CMakeLists.txt
+@@ -166,4 +166,9 @@ PRIVATE
+ 
+ target_compile_definitions(plasmanm_editor PRIVATE BROADBANDPROVIDER_DATABASE=\"${BROADBANDPROVIDER_DATABASE}\")
+ 
++set_target_properties(plasmanm_editor PROPERTIES
++    SOVERSION 6
++    VERSION ${PROJECT_VERSION}
++)
++
+ install(TARGETS plasmanm_editor ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+-- 
+2.55.0
+

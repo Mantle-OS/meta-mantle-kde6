@@ -1,0 +1,44 @@
+From 6468709f22c83d5daec14e0efaeb37dc8039fde8 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 19:19:55 -0600
+Subject: [PATCH] Ask the kwindowsystem if we have x11
+
+Upstream-Status: Pending
+---
+ libs/handler.cpp | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/libs/handler.cpp b/libs/handler.cpp
+index 05f16ce..6ec3201 100644
+--- a/libs/handler.cpp
++++ b/libs/handler.cpp
+@@ -40,7 +40,13 @@
+ #include <KOSRelease>
+ #include <KPluginMetaData>
+ #include <KWindowSystem>
+-#include <KX11Extras>
++
++#include <KWindowSystem>
++
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
++  #include <KX11Extras>
++#endif
+ 
+ #include <QCoroDBus>
+ #include <nm-client.h>
+@@ -343,9 +349,11 @@ QCoro::Task<> Handler::addAndActivateConnectionInternal(const QString &device, c
+         editor->setAttribute(Qt::WA_DeleteOnClose);
+         editor->show();
+ 
++#if KWINDOWSYSTEM_HAVE_X11
+         if (KWindowSystem::isPlatformX11()) {
+             KX11Extras::setState(editor->winId(), NET::KeepAbove);
+         }
++#endif
+ 
+         connect(editor.data(), &ConnectionEditorDialog::accepted, [editor, device, specificObject, this]() { //
+             addAndActivateConnectionDBus(editor->setting(), device, specificObject);
+-- 
+2.55.0
+

@@ -1,30 +1,30 @@
-# SPDX-FileCopyrightText: 2022 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "KPipeWire"
+SUMMARY = "PipeWire multimedia streaming and recording libraries for KDE"
+DESCRIPTION = "KPipeWire provides C++ libraries and QML components for \
+integrating PipeWire multimedia streams into KDE and Qt applications. \
+It supports audio and video stream capture, DMA-BUF buffer handling, \
+hardware-accelerated rendering, media stream monitoring and multimedia \
+recording through FFmpeg, including software and hardware video encoding."
+BUGTRACKER = "https://bugs.kde.org/"
 HOMEPAGE = "https://invent.kde.org/plasma/kpipewire"
-LICENSE = "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL"
+SECTION = "libs"
 
-inherit plasma6
-inherit features_check
+LICENSE = "BSD-3-Clause AND CC0-1.0 AND Apache-2.0 AND GPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)"
 
-REQUIRED_DISTRO_FEATURES = "opengl"
+inherit plasma6 features_check
+
+REQUIRED_DISTRO_FEATURES = "opengl wayland"
 
 DEPENDS:append = " \
-    kwayland6 \
-    \
     qtdeclarative6 \
-    qtwayland6 qtwayland6-native \
-    wayland \
     \
+    libdrm \
     virtual/egl \
+    virtual/libgbm \
+    \
     pipewire \
-    libav \
     ffmpeg \
     libepoxy \
-    libdrm \
     libva \
-    pipewire \
 "
 
 RDEPENDS:${PN} += " \

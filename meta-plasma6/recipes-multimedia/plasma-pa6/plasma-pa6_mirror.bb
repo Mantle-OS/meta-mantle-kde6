@@ -1,34 +1,61 @@
-# SPDX-FileCopyrightText: 2018-2020 Volker Krause <vkrause@kde.org>
-# SPDX-FileCopyrightText: 2021 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "Plasma PA"
-HOMEPAGE = ""
-LICENSE = "BSD-3-Clause AND GPL-2.0-only"
+SUMMARY = "Audio volume control for KDE Plasma"
+DESCRIPTION = "Plasma PA provides a system tray volume control applet, \
+audio configuration module and global audio shortcuts for KDE Plasma. \
+It manages playback and recording devices, application audio streams, \
+volume levels and audio profiles through the PulseAudio API."
+BUGTRACKER = "https://bugs.kde.org/"
+HOMEPAGE = "https://invent.kde.org/plasma/plasma-pa"
+SECTION = "multimedia"
 
-inherit plasma6
+LICENSE = "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND \
+    LGPL-2.0-or-later AND \
+    (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL) AND \
+    (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)"
 
-#FIXME ?? CanberraPulse ??
+inherit plasma6 features_check
+REQUIRED_DISTRO_FEATURES = "pulseaudio"
+
 DEPENDS:append = " \
+    glib-2.0 \
+    libcanberra \
+    pulseaudio \
+    \
+    qtdeclarative6 qtdeclarative6-native \
+    \
+    pulseaudio-qt6 \
+    kirigami6-addons \
+    \
+    kcmutils6 kcmutils6-native \
+    kdbusaddons6 \
     kdeclarative6 \
     kglobalaccel6 \
-    kstatusnotifieritem6 \
-    kcmutils6 kcmutils6-native\
-    ksvg6 \
-    kdbusaddons6 \
-    kirigami6 kirigami6-addons \
+    kirigami6 \
     kitemmodels6 \
+    kstatusnotifieritem6 \
+    ksvg6 \
     \
     libplasma6 \
-    pulseaudio-qt6 pulseaudio \
-    libcanberra \
-    sound-theme-freedesktop \
-    \
-    qtdeclarative6 \
 "
 
-RDEPENDS:${PN} += " \
-    libcanberra-alsa \
-    libcanberra-pulse \
-    perl \
+RDEPENDS:${PN}:append = " \
+    qtdeclarative6-qmlplugins \
+    \
+    kirigami6-addons-qmlplugins \
+    \
+    kcmutils6-qmlplugins \
+    kconfig6-qmlplugins \
+    kcoreaddons6-qmlplugins \
+    kirigami6-qmlplugins \
+    kitemmodels6-qmlplugins \
+    ksvg6-qmlplugins \
+    \
+    libplasma6-qmlplugins \
+"
+
+RRECOMMENDS:${PN}:append = " \
+    sound-theme-freedesktop \
+"
+
+FILES:${PN}:append = " \
+    ${KDE6_INSTALL_KCFGDIR} \
 "

@@ -1,0 +1,108 @@
+From 71c572a77ee932b9198b966c3dd2893bdf8f17dd Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 17:56:35 -0600
+Subject: [PATCH] kstartupinfo gaurd against non x11 builds
+
+Upstream-Status: Pending
+---
+ libnotificationmanager/portal_p.cpp | 10 ++++++++--
+ libnotificationmanager/server.cpp   | 10 ++++++++--
+ shell/desktopview.cpp               |  8 +++++++-
+ 3 files changed, 23 insertions(+), 5 deletions(-)
+
+diff --git a/libnotificationmanager/portal_p.cpp b/libnotificationmanager/portal_p.cpp
+index 6003556..5b1a463 100644
+--- a/libnotificationmanager/portal_p.cpp
++++ b/libnotificationmanager/portal_p.cpp
+@@ -17,9 +17,12 @@
+ 
+ #include <QDBusConnection>
+ 
+-#include <KStartupInfo>
+ #include <KWaylandExtras>
+ #include <KWindowSystem>
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
++  #include <KStartupInfo>
++#endif
+ 
+ using namespace Qt::StringLiterals;
+ 
+@@ -135,13 +138,16 @@ void Portal::invokeAction(uint notificationId, const QString &actionId, const QV
+                 {u"activation-token"_s, token},
+             });
+         });
+-    } else {
++    }
++#if KWINDOWSYSTEM_HAVE_X11
++    else {
+         KStartupInfoId startupId;
+         startupId.initId();
+         activateWithPlatformData({
+             {u"desktop-startup-id"_s, QString::fromUtf8(startupId.id())},
+         });
+     }
++#endif
+ }
+ 
+ void Portal::AddNotification(const QString &appId, const QString &portalNotificationId, const QVariantMap &props)
+diff --git a/libnotificationmanager/server.cpp b/libnotificationmanager/server.cpp
+index 6549095..75e96ae 100644
+--- a/libnotificationmanager/server.cpp
++++ b/libnotificationmanager/server.cpp
+@@ -13,9 +13,12 @@
+ 
+ #include "debug.h"
+ 
+-#include <KStartupInfo>
+ #include <KWaylandExtras>
+ #include <KWindowSystem>
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
++  #include <KStartupInfo>
++#endif
+ #include <QDebug>
+ 
+ using namespace NotificationManager;
+@@ -85,7 +88,9 @@ void Server::invokeAction(uint notificationId,
+                 Q_EMIT d->CloseNotification(notificationId);
+             }
+         });
+-    } else {
++    }
++#if KWINDOWSYSTEM_HAVE_X11
++    else {
+         KStartupInfoId startupId;
+         startupId.initId();
+ 
+@@ -96,6 +101,7 @@ void Server::invokeAction(uint notificationId,
+             Q_EMIT d->CloseNotification(notificationId);
+         }
+     }
++#endif
+ }
+ 
+ void Server::reply(const QString &dbusService, uint notificationId, const QString &text, Notifications::InvokeBehavior behavior)
+diff --git a/shell/desktopview.cpp b/shell/desktopview.cpp
+index 271fe12..9083d00 100644
+--- a/shell/desktopview.cpp
++++ b/shell/desktopview.cpp
+@@ -22,8 +22,14 @@
+ #include <PlasmaQuick/AppletQuickItem>
+ 
+ #include <KAuthorized>
+-#include <KStartupInfo>
+ #include <KWaylandExtras>
++
++// This looks unused
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
++  #include <KStartupInfo>
++#endif
++
+ #include <klocalizedstring.h>
+ #include <kwindowsystem.h>
+ #include <plasmaactivities/controller.h>
+-- 
+2.55.0
+

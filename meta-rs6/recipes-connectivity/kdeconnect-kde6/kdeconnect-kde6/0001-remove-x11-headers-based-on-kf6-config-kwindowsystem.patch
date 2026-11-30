@@ -1,0 +1,42 @@
+From a95e004ee5e00c9bc29a7b84e3424ca74e24cc01 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 21:12:17 -0600
+Subject: [PATCH] remove x11 headers based on kf6 config-kwindowsystem.h
+
+Upstream-Status: Pending
+---
+ plugins/notifications/notificationsplugin.cpp | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/plugins/notifications/notificationsplugin.cpp b/plugins/notifications/notificationsplugin.cpp
+index a19154f..5ad2633 100644
+--- a/plugins/notifications/notificationsplugin.cpp
++++ b/plugins/notifications/notificationsplugin.cpp
+@@ -15,9 +15,10 @@
+ #include <KPluginFactory>
+ #include <KSystemClipboard>
+ 
+-#if !defined(Q_OS_WIN) && !defined(Q_OS_MAC)
+-#include <KStartupInfo>
+-#include <private/qtx11extras_p.h>
++#include <config-kwindowsystem.h>
++#if !defined(Q_OS_WIN) && !defined(Q_OS_MAC) && KWINDOWSYSTEM_HAVE_X11
++  #include <KStartupInfo>
++  #include <private/qtx11extras_p.h>
+ #endif
+ 
+ #include <QMimeData>
+@@ -158,8 +159,9 @@ void NotificationsPlugin::replyRequested(Notification *noti)
+     SendReplyDialog *dialog = new SendReplyDialog(originalMessage, replyId, appName);
+     connect(dialog, &SendReplyDialog::sendReply, this, &NotificationsPlugin::sendReply);
+     dialog->show();
+-#if !defined(Q_OS_WIN) && !defined(Q_OS_MAC)
++#if !defined(Q_OS_WIN) && !defined(Q_OS_MAC) && KWINDOWSYSTEM_HAVE_X11
+     auto window = qobject_cast<QWindow *>(dialog->windowHandle());
++
+     if (window && QX11Info::isPlatformX11()) {
+         KStartupInfo::setNewStartupId(window, QX11Info::nextStartupId());
+     }
+-- 
+2.55.0
+

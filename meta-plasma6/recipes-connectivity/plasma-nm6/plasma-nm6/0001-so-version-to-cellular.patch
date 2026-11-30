@@ -1,0 +1,29 @@
+From c62c7d1901ca802a821ae223aa984e45af6aeda2 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 19:40:37 -0600
+Subject: [PATCH] so version to cellular
+
+Upstream-Status: Pending
+---
+ libs/cellular/CMakeLists.txt | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/libs/cellular/CMakeLists.txt b/libs/cellular/CMakeLists.txt
+index 8346e2c..a1dc5fd 100644
+--- a/libs/cellular/CMakeLists.txt
++++ b/libs/cellular/CMakeLists.txt
+@@ -3,7 +3,10 @@
+ 
+ add_library(plasmanm_cellular SHARED)
+ generate_export_header(plasmanm_cellular)
+-
++set_target_properties(plasmanm_cellular PROPERTIES
++    SOVERSION 6
++    VERSION ${PROJECT_VERSION}
++)
+ ecm_qt_declare_logging_category(plasmanm_cellular HEADER plasma_nm_cellular.h IDENTIFIER PLASMA_NM_CELLULAR_LOG CATEGORY_NAME org.kde.plasma.nm.cellular DESCRIPTION "Plasma NM (cellular)" EXPORT PLASMANM)
+ 
+ target_sources(plasmanm_cellular PRIVATE
+-- 
+2.55.0
+

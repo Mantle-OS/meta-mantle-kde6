@@ -1,0 +1,58 @@
+From cf9b67b567556863fe4b1c002201050d1adb8c75 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Thu, 26 Nov 2026 19:40:44 -0600
+Subject: [PATCH] Allow using an externally built CSS parser implementation
+ bridge
+
+Add an optional pkg-config based implementation bridge and make building example applications configurable.
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt | 22 +++++++++++++++++++---
+ 1 file changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bab9608..c7229fd 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -14,7 +14,18 @@ feature_summary(WHAT REQUIRED_PACKAGES_NOT_FOUND FATAL_ON_MISSING_REQUIRED_PACKA
+ 
+ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+ 
+-find_package(Corrosion REQUIRED)
++option(BUILD_EXAMPLES "Build and install CSS parser example applications" ON)
++
++option(USE_SYSTEM_CSSPARSER_BRIDGE "Use an externally built Rust CSS parser implementation and C++ FFI bridge instead of building it with Corrosion" OFF)
++if(USE_SYSTEM_CSSPARSER_BRIDGE)
++    find_package(PkgConfig REQUIRED)
++    pkg_check_modules(CSSPARSER_BRIDGE REQUIRED IMPORTED_TARGET GLOBAL
++        cxx-rust-cssparser-impl-bridge
++    )
++    add_library(cxx-rust-cssparser-impl-bridge ALIAS PkgConfig::CSSPARSER_BRIDGE)
++else()
++    find_package(Corrosion REQUIRED)
++endif()
+ 
+ include(GNUInstallDirs)
+ set(LIB_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR})
+@@ -38,10 +49,15 @@ set(CMAKE_AUTORCC FALSE)
+ 
+ kde_enable_exceptions()
+ 
+-add_subdirectory(rust)
++if(NOT USE_SYSTEM_CSSPARSER_BRIDGE)
++    add_subdirectory(rust)
++endif()
++
+ add_subdirectory(cpp)
+ 
+-add_subdirectory(examples)
++if(BUILD_EXAMPLES)
++    add_subdirectory(examples)
++endif()
+ 
+ ecm_setup_version(
+     PROJECT
+-- 
+2.55.0
+

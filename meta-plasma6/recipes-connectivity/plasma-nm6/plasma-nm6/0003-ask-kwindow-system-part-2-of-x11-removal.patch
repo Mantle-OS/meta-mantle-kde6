@@ -1,0 +1,72 @@
+From 5a6c92a2bb39d6a04002c1b6e9ccb2543aa6ae16 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 19:33:17 -0600
+Subject: [PATCH] ask kwindow system part 2 of x11 removal
+
+Upstream-Status: Pending
+---
+ kded/pindialog.cpp   | 7 ++++++-
+ kded/secretagent.cpp | 7 +++++++
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/kded/pindialog.cpp b/kded/pindialog.cpp
+index b3f0ebf..493b040 100644
+--- a/kded/pindialog.cpp
++++ b/kded/pindialog.cpp
+@@ -14,7 +14,11 @@
+ 
+ #include <KLocalizedString>
+ #include <KWindowSystem>
++#include <config-kwindowsystem.h>
++
++#if KWINDOWSYSTEM_HAVE_X11
+ #include <KX11Extras>
++#endif
+ 
+ #include <ModemManagerQt/Manager>
+ 
+@@ -131,10 +135,11 @@ PinDialog::PinDialog(ModemManager::Modem *modem, const Type type, QWidget *paren
+     ui->puk->setCursorPosition(0);
+     ui->pin->setCursorPosition(0);
+     ui->pin2->setCursorPosition(0);
+-
++#if KWINDOWSYSTEM_HAVE_X11
+     if (KWindowSystem::isPlatformX11()) {
+         KX11Extras::setState(winId(), NET::KeepAbove);
+     }
++#endif
+ 
+     move((desktop.width() - width()) / 2, (desktop.height() - height()) / 2);
+     connect(ui->chkShowPass, &QCheckBox::toggled, this, &PinDialog::chkShowPassToggled);
+diff --git a/kded/secretagent.cpp b/kded/secretagent.cpp
+index b1074fa..c31f029 100644
+--- a/kded/secretagent.cpp
++++ b/kded/secretagent.cpp
+@@ -34,7 +34,12 @@
+ #include <KLocalizedString>
+ #include <KPluginFactory>
+ #include <KWindowSystem>
++
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
+ #include <KX11Extras>
++#endif
++
+ #include <qt6keychain/keychain.h>
+ 
+ namespace
+@@ -457,9 +462,11 @@ bool SecretAgent::processGetSecrets(QSharedPointer<SecretsRequest> request)
+             request->dialog = m_dialog;
+             request->saveSecretsWithoutReply = !connectionSettings->permissions().isEmpty();
+             m_dialog->show();
++#if KWINDOWSYSTEM_HAVE_X11
+             if (KWindowSystem::isPlatformX11()) {
+                 KX11Extras::setState(m_dialog->winId(), NET::KeepAbove);
+             }
++#endif
+             return false;
+         }
+     } else if (isVpn && userRequested) { // just return what we have
+-- 
+2.55.0
+

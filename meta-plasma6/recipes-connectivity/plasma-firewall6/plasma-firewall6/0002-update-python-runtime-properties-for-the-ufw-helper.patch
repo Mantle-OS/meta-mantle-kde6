@@ -1,0 +1,32 @@
+From dbe5fee7b1525a6bc1e02f6fe88079647c75b44d Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 19:03:35 -0600
+Subject: [PATCH] Update python runtime properties for the ufw helper generator
+
+Upstream-Status: Inappropriate [oe specific]
+---
+ kcm/backends/ufw/helper/kcm_ufw_helper.py.cmake | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/kcm/backends/ufw/helper/kcm_ufw_helper.py.cmake b/kcm/backends/ufw/helper/kcm_ufw_helper.py.cmake
+index 152c2ff..553b0f9 100755
+--- a/kcm/backends/ufw/helper/kcm_ufw_helper.py.cmake
++++ b/kcm/backends/ufw/helper/kcm_ufw_helper.py.cmake
+@@ -1,4 +1,4 @@
+-#!@Python3_EXECUTABLE@
++#!@KDE_INSTALL_FULL_BINDIR@/python3
+ 
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ # SPDX-FileCopyrightText: 2010  Darwin M. Bautista <djclue917@gmail.com>
+@@ -30,7 +30,7 @@ ANY_PORT       = 'any'
+ ANY_PROTOCOL   = 'any'
+ OLD_DESCR_FILE = "/etc/ufw/descriptions"
+ DESCR_FILE     = "/etc/kcm_ufw/descriptions"
+-DEFAULTS_FILE  = "@DATA_INSTALL_DIR@/kcm_ufw/defaults"
++DEFAULTS_FILE = "@KDE_INSTALL_FULL_DATADIR@/kcm_ufw/defaults"
+ 
+ ERROR_FAILED_TO_SET_STATUS      = -1
+ ERROR_INVALID_INDEX             = -2
+-- 
+2.55.0
+

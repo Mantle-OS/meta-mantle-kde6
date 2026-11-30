@@ -1,38 +1,47 @@
-# SPDX-FileCopyrightText: none
-# SPDX-License-Identifier: CC0-1.0
-# SPDX-FileCopyrightText: 2018-2020 Volker Krause <vkrause@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "KScreen"
-HOMEPAGE = ""
-LICENSE = "GPL-2.0-only"
-LIC_FILES_CHKSUM = "file://LICENSES/GPL-2.0-only.txt;md5=9e2385fe012386d34dcc5c9863070881"
+SUMMARY = "Display configuration and management tools for KDE Plasma"
+DESCRIPTION = "KScreen provides graphical and command-line tools for \
+configuring and managing display outputs in KDE Plasma. It supports \
+multi-monitor layouts, display resolutions, refresh rates, scaling, \
+rotation, HDR calibration, color profiles and adaptive synchronization. \
+It includes a System Settings module, display configuration plasmoid, \
+on-screen display service and command-line management utilities."
 
-inherit plasma6
+HOMEPAGE = "https://invent.kde.org/plasma/kscreen"
+BUGTRACKER = "https://bugs.kde.org/describecomponents.cgi?product=KScreen"
+SECTION = "x11/base"
 
+LICENSE = "GPL-2.0-or-later AND LGPL-2.0-or-later AND CC0-1.0 AND (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL)"
+
+inherit plasma6 features_check
+REQUIRED_DISTRO_FEATURES = "wayland"
 
 DEPENDS:append = " \
     kdbusaddons6 \
-    kcmutils6 kcmutils6-native \
+    kcmutils6-native \
     ksvg6 \
     kxmlgui6 \
     kcrash6 \
+    kwindowsystem6 \
+    kitemmodels6 \
     \
     qtdeclarative6 \
-    qtsensors6 \
-    wayland qtwayland6 qtwayland6-native \
+    qtwayland6 qtwayland6-native \
+    \
+    wayland wayland-native \
+    wayland-protocols \
     \
     layer-shell-qt6 \
     libkscreen6 \
     libplasma6 \
-"
-
-PACKAGECONFIG[x11] = "-DWITH_X11=ON, -DWITH_X11=OFF, libxcb virtual/libx11"
-PACKAGECONFIG:append = " \
-    ${@bb.utils.filter('DISTRO_FEATURES', 'x11', d)} \
+    plasma5support6 \
 "
 
 FILES:${PN} += " \
     ${datadir}/kscreen \
     ${datadir}/kglobalaccel \
+"
+
+FILES:${PN}-bin += " \
+    ${datadir}/fish/vendor_completions.d/kscreenctl.fish \
+    ${KDE6_INSTALL_ZSHAUTOCOMPLETEDIR}/_kscreenctl \
 "

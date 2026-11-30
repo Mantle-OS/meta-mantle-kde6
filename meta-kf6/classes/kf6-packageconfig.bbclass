@@ -5,4 +5,3 @@ PACKAGECONFIG[kcoreaddons] = ", , kcoreaddons6 kcoreaddons6-native"
 PACKAGECONFIG[kdoctools] = ", , kdoctools6 kdoctools6-native libxslt-native karchive6-native"
 PACKAGECONFIG[ki18n] = ", , ki18n6 ki18n6-native gettext-native"
 PACKAGECONFIG:append = " ki18n"
-

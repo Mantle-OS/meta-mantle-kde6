@@ -1,0 +1,26 @@
+From 5d20378fd0800d5497fdfa59e2a0327b40ef9cd6 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 20:00:19 -0600
+Subject: [PATCH] comment out xcb can not find others using it yet
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5acb84e..51ab6b5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -92,7 +92,7 @@ kde_enable_exceptions()
+ 
+ find_package(KF6KirigamiAddons 0.6 REQUIRED)
+ find_package(epoxy REQUIRED)
+-find_package(XCB REQUIRED COMPONENTS XCB)
++# find_package(XCB REQUIRED COMPONENTS XCB)
+ find_package(KWin ${PROJECT_DEP_VERSION} REQUIRED COMPONENTS
+     kwin
+ )
+-- 
+2.55.0
+

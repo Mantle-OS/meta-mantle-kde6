@@ -14,9 +14,10 @@ LICENSE = "BSD-3-Clause AND LGPL-2.0-or-later"
 
 inherit kf6
 
-PACKAGECONFIG[utempter] = " , -DCMAKE_DISABLE_FIND_PACKAGE_UTEMPTER=ON, libutempter"
+PACKAGECONFIG[utempter] = "-DCMAKE_DISABLE_FIND_PACKAGE_UTEMPTER=OFF -DUTEMPTER_EXECUTABLE=${libexecdir}/utempter/utempter, -DCMAKE_DISABLE_FIND_PACKAGE_UTEMPTER=ON, , libutempter"
 
 PACKAGECONFIG:append = " \
     kcoreaddons \
     ki18n \
+    utempter \
 "

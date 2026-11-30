@@ -1,0 +1,35 @@
+SUMMARY = "Display gamma calibration module for KDE Plasma"
+DESCRIPTION = "KGamma provides a display calibration module for KDE \
+System Settings. It allows users to adjust overall gamma correction \
+and individual red, green and blue color channels to compensate for \
+monitor characteristics and improve color reproduction."
+
+HOMEPAGE = "https://invent.kde.org/plasma/kgamma"
+BUGTRACKER = "https://bugs.kde.org/"
+SECTION = "x11/utils"
+
+LICENSE = "GPL-2.0-or-later"
+
+inherit plasma6 features_check
+
+REQUIRED_DISTRO_FEATURES = "opengl wayland kde_x11"
+
+DEPENDS:append = " \
+    kconfigwidgets6 \
+    kcmutils6 kcmutils6-native \
+    plasma-wayland-protocols-kf6 \
+    \
+    qtwayland6 qtwayland6-native \
+    wayland-native wayland \
+    wayland-protocols \
+    \
+    virtual/egl \
+    libxxf86vm \
+"
+
+FILES:${PN} += " \
+    ${datadir}/kgamma \
+"
+
+# Nope ...
+INSANE_SKIP:${PN}-plugins = "dev-so"

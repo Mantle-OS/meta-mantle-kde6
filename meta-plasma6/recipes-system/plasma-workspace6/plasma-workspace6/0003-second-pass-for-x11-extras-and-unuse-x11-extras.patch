@@ -1,0 +1,248 @@
+From 7c66df36c14da9328eb4e69fa39e429722e37f07 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 17:07:18 -0600
+Subject: [PATCH] second pass for x11 extras and unuse x11 extras
+
+Upstream-Status: Pending
+---
+ applets/kicker/dashboardwindow.cpp           | 18 +++++++++++++++---
+ applets/kicker/windowsystem.cpp              |  9 +++++++++
+ applets/notifications/notificationapplet.cpp | 13 ++++++++++++-
+ applets/notifications/notificationwindow.cpp | 10 ++++++++++
+ klipper/klipperpopup.cpp                     | 19 ++++++++++++++++++-
+ libtaskmanager/virtualdesktopinfo.cpp        |  1 -
+ 6 files changed, 64 insertions(+), 6 deletions(-)
+
+diff --git a/applets/kicker/dashboardwindow.cpp b/applets/kicker/dashboardwindow.cpp
+index ee8fe9a..48d9b0d 100644
+--- a/applets/kicker/dashboardwindow.cpp
++++ b/applets/kicker/dashboardwindow.cpp
+@@ -12,7 +12,11 @@
+ 
+ #include <KWindowEffects>
+ #include <KWindowSystem>
++
++#include <config-X11.h>
++#if HAVE_X11
+ #include <KX11Extras>
++#endif
+ 
+ #include <PlasmaQuick/PlasmaShellWaylandIntegration>
+ 
+@@ -117,9 +121,12 @@ void DashboardWindow::toggle()
+         close();
+     } else {
+         showFullScreen();
+-        if (KWindowSystem::isPlatformX11()) {
++
++#if HAVE_X11
++	if (KWindowSystem::isPlatformX11()) {
+             KX11Extras::forceActiveWindow(winId());
+         }
++#endif
+     }
+ }
+ 
+@@ -129,9 +136,11 @@ bool DashboardWindow::event(QEvent *event)
+         const QPlatformSurfaceEvent *pSEvent = static_cast<QPlatformSurfaceEvent *>(event);
+ 
+         if (pSEvent->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated) {
+-            if (KWindowSystem::isPlatformX11()) {
++#if HAVE_X11
++	    if (KWindowSystem::isPlatformX11()) {
+                 KX11Extras::setState(winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+             }
++#endif
+         }
+     } else if (event->type() == QEvent::Show) {
+         updateTheme();
+@@ -144,7 +153,10 @@ bool DashboardWindow::event(QEvent *event)
+             m_mainItem->setVisible(false);
+         }
+     } else if (event->type() == QEvent::FocusOut && KWindowSystem::isPlatformX11() && isVisible()) {
+-        KX11Extras::forceActiveWindow(winId());
++// Yikes This is gonna hurt
++#if HAVE_X11
++	KX11Extras::forceActiveWindow(winId());
++#endif
+     }
+ 
+     return QQuickWindow::event(event);
+diff --git a/applets/kicker/windowsystem.cpp b/applets/kicker/windowsystem.cpp
+index a805f4e..a3498cd 100644
+--- a/applets/kicker/windowsystem.cpp
++++ b/applets/kicker/windowsystem.cpp
+@@ -9,7 +9,11 @@
+ #include <QQuickItem>
+ 
+ #include <KWindowSystem>
++#include <config-X11.h>
++#if HAVE_X11
+ #include <KX11Extras>
++#endif
++
+ 
+ WindowSystem::WindowSystem(QObject *parent)
+     : QObject(parent)
+@@ -30,11 +34,16 @@ bool WindowSystem::eventFilter(QObject *watched, QEvent *event)
+ 
+ void WindowSystem::forceActive(QQuickItem *item)
+ {
++#if HAVE_X11
+     if (item) {
+         if (auto window = item->window(); KWindowSystem::isPlatformX11() && window) {
+             KX11Extras::forceActiveWindow(window->winId());
+         }
+     }
++#else
++    // Set to active focus ? it is a qmlitem
++    Q_UNUSED(item);
++#endif
+ }
+ 
+ bool WindowSystem::isActive(QQuickItem *item)
+diff --git a/applets/notifications/notificationapplet.cpp b/applets/notifications/notificationapplet.cpp
+index 1dffc64..6069a86 100644
+--- a/applets/notifications/notificationapplet.cpp
++++ b/applets/notifications/notificationapplet.cpp
+@@ -12,7 +12,10 @@
+ #include <QQuickWindow>
+ #include <QScreen>
+ 
+-#include <KX11Extras>
++#include <config-X11.h>
++#if HAVE_X11
++  #include <KX11Extras>
++#endif
+ 
+ #include <Plasma/Containment>
+ #include <PlasmaQuick/AppletQuickItem>
+@@ -95,9 +98,17 @@ bool NotificationApplet::isPrimaryScreen(const QRect &rect) const
+ 
+ void NotificationApplet::forceActivateWindow(QWindow *window)
+ {
++
++#if HAVE_X11
+     if (window && window->winId()) {
+         KX11Extras::forceActiveWindow(window->winId());
+     }
++
++#else
++    Q_UNUSED(window);
++#endif
++
++
+ }
+ 
+ K_PLUGIN_CLASS_WITH_JSON(NotificationApplet, "metadata.json")
+diff --git a/applets/notifications/notificationwindow.cpp b/applets/notifications/notificationwindow.cpp
+index 6126577..7ff6d8b 100644
+--- a/applets/notifications/notificationwindow.cpp
++++ b/applets/notifications/notificationwindow.cpp
+@@ -6,7 +6,12 @@
+ #include "notificationwindow.h"
+ 
+ #include <KWindowSystem>
++
++#include <config-X11.h>
++#if HAVE_X11
+ #include <KX11Extras>
++#endif
++
+ #include <PlasmaQuick/PlasmaShellWaylandIntegration>
+ 
+ NotificationWindow::NotificationWindow()
+@@ -15,10 +20,13 @@ NotificationWindow::NotificationWindow()
+     PlasmaShellWaylandIntegration::get(this)->setRole(QtWayland::org_kde_plasma_surface::role_notification);
+     PlasmaShellWaylandIntegration::get(this)->setTakesFocus(false);
+ 
++#if HAVE_X11
+     if (KWindowSystem::isPlatformX11()) {
+         KX11Extras::setOnAllDesktops(winId(), true);
+         KX11Extras::setType(winId(), NET::Notification);
+     }
++#endif
++
+ }
+ 
+ NotificationWindow::~NotificationWindow() = default;
+@@ -56,9 +64,11 @@ void NotificationWindow::setIsCritical(bool critical)
+     auto role = critical ? QtWayland::org_kde_plasma_surface::role_criticalnotification : QtWayland::org_kde_plasma_surface::role_notification;
+     PlasmaShellWaylandIntegration::get(this)->setRole(role);
+ 
++#if HAVE_X11
+     if (KWindowSystem::isPlatformX11()) {
+         KX11Extras::setType(winId(), critical ? NET::CriticalNotification : NET::Notification);
+     }
++#endif
+ 
+     Q_EMIT isCriticalChanged();
+ }
+diff --git a/klipper/klipperpopup.cpp b/klipper/klipperpopup.cpp
+index 4fdc118..94c4155 100644
+--- a/klipper/klipperpopup.cpp
++++ b/klipper/klipperpopup.cpp
+@@ -16,7 +16,12 @@
+ 
+ #include <KLocalizedString>
+ #include <KWindowSystem>
++
++
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
+ #include <KX11Extras>
++#endif
+ 
+ #include <Plasma/Plasma>
+ #include <PlasmaQuick/PlasmaQuick>
+@@ -108,14 +113,22 @@ void KlipperPopup::resizePopup()
+ 
+ void KlipperPopup::showEvent(QShowEvent *event)
+ {
++
++#if KWINDOWSYSTEM_HAVE_X11
+     if (KWindowSystem::isPlatformX11()) {
+         KX11Extras::setOnAllDesktops(winId(), true);
+     }
++#endif
++
+     PlasmaWindow::showEvent(event); // NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher
+     requestActivate();
++
++#if KWINDOWSYSTEM_HAVE_X11
+     if (KWindowSystem::isPlatformX11()) {
+         KX11Extras::forceActiveWindow(winId());
+     }
++#endif
++
+ }
+ 
+ void KlipperPopup::positionOnScreen()
+@@ -128,7 +141,11 @@ void KlipperPopup::positionOnScreen()
+         QScreen *const shownOnScreen = screenIt != screens.cend() ? *screenIt : QGuiApplication::primaryScreen();
+         setPosition(QCursor::pos(shownOnScreen));
+         setScreen(shownOnScreen);
+-        KX11Extras::setOnDesktop(winId(), KX11Extras::currentDesktop());
++
++#if KWINDOWSYSTEM_HAVE_X11
++    KX11Extras::setOnDesktop(winId(), KX11Extras::currentDesktop());
++#endif
++
+     } else if (KWindowSystem::isPlatformWayland()) {
+         auto integration = PlasmaShellWaylandIntegration::get(this);
+         integration->openUnderCursor();
+diff --git a/libtaskmanager/virtualdesktopinfo.cpp b/libtaskmanager/virtualdesktopinfo.cpp
+index 8f6381b..43ec2e3 100644
+--- a/libtaskmanager/virtualdesktopinfo.cpp
++++ b/libtaskmanager/virtualdesktopinfo.cpp
+@@ -8,7 +8,6 @@
+ #include "libtaskmanager_debug.h"
+ 
+ #include <KWindowSystem>
+-#include <KX11Extras>
+ 
+ #include <qwayland-org-kde-plasma-virtual-desktop.h>
+ 
+-- 
+2.55.0
+

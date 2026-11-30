@@ -1,28 +1,29 @@
-From 36fc9f64a64ad337005aaa0de96fc031b83d52b8 Mon Sep 17 00:00:00 2001
-From: JosephMillsAtWork <josephjamesmills@gmail.com>
-Date: Fri, 3 Oct 2025 01:54:58 +0000
+From 1c93b61a2cd9cdd2bf1cb51dced8c8c304604fb1 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 18:59:00 -0600
 Subject: [PATCH] so version to the firewall core lib
 
-Signed-off-by: JosephMillsAtWork <josephjamesmills@gmail.com>
+Upstream-Status: Pending
 ---
- kcm/core/CMakeLists.txt | 4 ++++
- 1 file changed, 4 insertions(+)
+ kcm/core/CMakeLists.txt | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/kcm/core/CMakeLists.txt b/kcm/core/CMakeLists.txt
-index c88905c..e15ff77 100644
+index c88905c..150a02f 100644
 --- a/kcm/core/CMakeLists.txt
 +++ b/kcm/core/CMakeLists.txt
-@@ -40,6 +40,10 @@ endif()
+@@ -40,7 +40,10 @@ endif()
  
  add_library(kcm_firewall_core ${core_files})
  target_link_libraries(kcm_firewall_core ${core_link_libraries})
+-
 +set_target_properties(kcm_firewall_core PROPERTIES
 +    SOVERSION 6
-+    VERSION 6.4.4
++    VERSION ${PROJECT_VERSION}
 +)
- 
  generate_export_header(kcm_firewall_core)
  
+ target_include_directories(kcm_firewall_core PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 -- 
-2.51.0
+2.55.0
 

@@ -1,0 +1,29 @@
+From f4a7599b06c615d9855a1d35091b56ac25ea2eeb Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 01:28:13 -0600
+Subject: [PATCH] check if QtBinariesDir is already defined
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3f08bc9..9e47bae 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -84,8 +84,9 @@ ecm_set_disabled_deprecation_versions(QT 6.11.0
+     KF 6.27.0
+ )
+ 
+-
+-ecm_query_qt(QtBinariesDir QT_INSTALL_BINS)
++if(NOT DEFINED QtBinariesDir)
++    ecm_query_qt(QtBinariesDir QT_INSTALL_BINS)
++endif()
+ 
+ add_subdirectory( appiumtests )
+ add_subdirectory( categories )
+-- 
+2.55.0
+

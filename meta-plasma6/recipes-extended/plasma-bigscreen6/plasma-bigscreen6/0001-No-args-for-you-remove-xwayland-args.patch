@@ -1,0 +1,24 @@
+From d333e6b587ce75374e81f8286d9bcaf9a3e7a26c Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 22:21:34 -0600
+Subject: [PATCH] No args for you remove xwayland args
+
+Upstream-Status: Pending
+---
+ bin/plasma-bigscreen-wayland.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/bin/plasma-bigscreen-wayland.in b/bin/plasma-bigscreen-wayland.in
+index 42221f8..4b119e9 100644
+--- a/bin/plasma-bigscreen-wayland.in
++++ b/bin/plasma-bigscreen-wayland.in
+@@ -8,4 +8,4 @@
+ # Source Bigscreen common environment
+ . plasma-bigscreen-common-env
+ 
+-startplasma-wayland --xwayland --libinput --exit-with-session=@KDE_INSTALL_FULL_LIBEXECDIR@/startplasma-waylandsession
+\ No newline at end of file
++startplasma-wayland
+-- 
+2.55.0
+

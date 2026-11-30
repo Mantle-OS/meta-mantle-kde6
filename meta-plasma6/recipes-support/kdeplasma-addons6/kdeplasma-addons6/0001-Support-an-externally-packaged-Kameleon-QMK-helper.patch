@@ -1,0 +1,46 @@
+From 1d65bfc7c1c2a935a9aa01c70d9e602100c74fae Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 21:52:13 -0600
+Subject: [PATCH] Support an externally packaged Kameleon QMK helper
+
+Allow distributions to build and package the Rust helper independently of the CMake build system. Retain the existing Corrosion integration by default.
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt                | 6 +++++-
+ kdeds/kameleon/CMakeLists.txt | 3 +--
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f805dd7..01c00d8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -111,7 +111,11 @@ set_package_properties(Qt6Quick3D PROPERTIES
+     TYPE RUNTIME
+ )
+ 
+-find_package(Corrosion REQUIRED)
++
++option(USE_SYSTEM_KAMELEON_QMK_HELPER "Use a precompiled version of the kameleon-qmk-helper" OFF)
++if(NOT USE_SYSTEM_KAMELEON_QMK_HELPER)
++    find_package(Corrosion REQUIRED)
++endif()
+ 
+ add_definitions(
+     -DQT_DEPRECATED_WARNINGS
+diff --git a/kdeds/kameleon/CMakeLists.txt b/kdeds/kameleon/CMakeLists.txt
+index 0af95d3..a803958 100644
+--- a/kdeds/kameleon/CMakeLists.txt
++++ b/kdeds/kameleon/CMakeLists.txt
+@@ -51,7 +51,6 @@ ecm_qt_declare_logging_category(kameleonhelper
+                       EXPORT KDEPLASMAADDONS
+                   )
+ 
+-# FreeBSD is missing dependencies to CI.
+-if(NOT CMAKE_SYSTEM_NAME MATCHES FreeBSD)
++if(NOT CMAKE_SYSTEM_NAME MATCHES FreeBSD AND NOT USE_SYSTEM_KAMELEON_QMK_HELPER)
+     add_subdirectory(qmk/kameleon-qmk-helper)
+ endif()
+-- 
+2.55.0
+

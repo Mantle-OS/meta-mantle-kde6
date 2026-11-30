@@ -1,0 +1,72 @@
+From c44b5e03bd0e42ddfa6e6d752e5b72d4616f083e Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 18:01:08 -0600
+Subject: [PATCH] Add configurable EncFS major version support
+
+Introduce a CMake cache variable to select EncFS runtime compatibility. keep encfs 1.x behavior by default while supporting encfs 2.x by removing the obsolete --standard argument and closing stdin after supplying the password.
+
+Upstream-Status: Submitted [https://invent.kde.org/plasma/plasma-vault/-/work_items/3]
+---
+ CMakeLists.txt                              | 3 +++
+ kded/config-plasma-vault.cmake              | 1 +
+ kded/engine/backends/encfs/encfsbackend.cpp | 8 ++++++++
+ 3 files changed, 12 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b719008..f41702f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -80,6 +80,9 @@ set_package_properties(Gocryptfs PROPERTIES
+     TYPE RUNTIME
+     URL "https://nuetzlich.net/gocryptfs/"
+ )
++# encfs runtime version settings
++set(ENCFS_VERSION "1" CACHE STRING "Major version of the EncFS runtime backend")
++set_property(CACHE ENCFS_VERSION PROPERTY STRINGS 1 2)
+ 
+ include_directories(
+     ${CMAKE_CURRENT_SOURCE_DIR}
+diff --git a/kded/config-plasma-vault.cmake b/kded/config-plasma-vault.cmake
+index 8631e31..f730746 100644
+--- a/kded/config-plasma-vault.cmake
++++ b/kded/config-plasma-vault.cmake
+@@ -1 +1,2 @@
+ #cmakedefine01 HAVE_NETWORKMANAGER
++#define ENCFS_VERSION @ENCFS_VERSION@
+diff --git a/kded/engine/backends/encfs/encfsbackend.cpp b/kded/engine/backends/encfs/encfsbackend.cpp
+index 2d15fa2..598707a 100644
+--- a/kded/engine/backends/encfs/encfsbackend.cpp
++++ b/kded/engine/backends/encfs/encfsbackend.cpp
+@@ -24,6 +24,8 @@
+ 
+ #include <singleton_p.h>
+ 
++#include "config-plasma-vault.h"
++
+ using namespace AsynQt;
+ 
+ namespace PlasmaVault
+@@ -54,7 +56,9 @@ FutureResult<> EncFsBackend::mount(const Device &device, const MountPoint &mount
+ 
+     auto process = encfs({
+         "-S", // read password from stdin
++#if ENCFS_VERSION < 2
+         "--standard", // If creating a file system, use the default options
++#endif
+         device.data(), // source directory to initialize encfs in
+         mountPoint.data() // where to mount the file system
+     });
+@@ -65,6 +69,10 @@ FutureResult<> EncFsBackend::mount(const Device &device, const MountPoint &mount
+     process->write(password.toUtf8());
+     process->write("\n");
+ 
++#if ENCFS_VERSION >= 2
++    process->closeWriteChannel();
++#endif
++
+     return result;
+ }
+ 
+-- 
+2.55.0
+

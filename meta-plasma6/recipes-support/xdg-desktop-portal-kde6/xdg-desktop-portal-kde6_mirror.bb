@@ -1,15 +1,31 @@
-# SPDX-FileCopyrightText: 2018-2020 Volker Krause <vkrause@kde.org>
-# SPDX-FileCopyrightText: 2020-2021 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "XDG Desktop Portal KDE"
-HOMEPAGE = ""
-LICENSE = "GPL-2.0-or-later AND LGPL-2.1-only"
+SUMMARY = "KDE Plasma backend for XDG Desktop Portal"
+DESCRIPTION = "Provides the KDE Plasma implementation of the XDG Desktop \
+Portal interfaces for desktop application integration. It supports file \
+selection, application launching, printing, screenshots, screen sharing, \
+remote desktop sessions, input capture, global shortcuts, notifications \
+and desktop settings through standardized D-Bus interfaces. It enables \
+controlled access to desktop resources for sandboxed and native applications."
 
-inherit plasma6
+HOMEPAGE = "https://invent.kde.org/plasma/xdg-desktop-portal-kde"
+BUGTRACKER = "https://bugs.kde.org/"
+SECTION = "desktop"
+
+LICENSE = "BSD-2-Clause AND MIT AND CC0-1.0 AND GPL-2.0-or-later AND LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)"
+
+inherit plasma6 features_check
+REQUIRED_DISTRO_FEATURES = "wayland"
 
 DEPENDS:append = " \
-    kguiaddons6 \
+    wayland wayland-native \
+    wayland-protocols \
+    libxkbcommon \
+    pipewire \
+    \
+    qtdeclarative6 \
+    qtwayland6 qtwayland6-native \
+    \
+    plasma-wayland-protocols-kf6 \
+    \
     kglobalaccel6 \
     kio6 \
     kirigami6 \
@@ -22,12 +38,17 @@ DEPENDS:append = " \
     kcrash6 \
     \
     kwayland6 \
-    wayland wayland-native \
-    plasma-wayland-protocols-kf6 \
-    libxkbcommon \
-    \
-    qtwayland6 qtwayland6-native \
-    qtdeclarative6 \
+    kpipewire6 \
+"
+
+# Next release add -> PACKAGECONFIG[libei] = ",, libei"
+PACKAGECONFIG[kio-fuse] = ",,,,kio-fuse"
+PACKAGECONFIG:append = " \
+    kio-fuse \
+"
+
+EXTRA_OECMAKE:append = " \
+    -DCMAKE_DISABLE_FIND_PACKAGE_KIOFuse=ON \
 "
 
 RDEPENDS:${PN} += " \

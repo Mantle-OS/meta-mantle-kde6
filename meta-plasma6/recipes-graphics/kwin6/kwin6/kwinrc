@@ -2,4 +2,5 @@
 Placement=Maximizing
 
 [org.kde.kdecoration2]
-NoPlugin=true
+NoPlugin=false
+library=org.kde.breeze

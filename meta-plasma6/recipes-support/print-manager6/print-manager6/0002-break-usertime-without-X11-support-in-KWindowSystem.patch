@@ -1,0 +1,47 @@
+From ac4d788655518f89111c6b4bf9225946b0a01697 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 13:30:50 -0600
+Subject: [PATCH] Fix compilation without X11 support in KWindowSystem
+
+Guard the use of KUserTimestamp with KWINDOWSYSTEM_HAVE_X11 and preserve the non-X11 timestamp behavior when building without X11 support.
+
+Upstream-Status: Pending
+---
+ src/print-queue/PrintQueue.cpp | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/src/print-queue/PrintQueue.cpp b/src/print-queue/PrintQueue.cpp
+index 0b17ac2..0d41c5a 100644
+--- a/src/print-queue/PrintQueue.cpp
++++ b/src/print-queue/PrintQueue.cpp
+@@ -22,7 +22,12 @@
+ #include <KLocalizedQmlContext>
+ #include <KLocalizedString>
+ #include <KPasswdServerClient>
+-#include <KUserTimestamp>
++
++
++#include <config-kwindowsystem.h>
++#if KWINDOWSYSTEM_HAVE_X11
++  #include <KUserTimestamp>
++#endif
+ 
+ using namespace Qt::StringLiterals;
+ 
+@@ -93,7 +98,13 @@ void PrintQueue::authenticateJob(const QString &printerName, int jobId, bool isC
+ 
+         QScopedPointer<KPasswdServerClient> passwdServerClient(new KPasswdServerClient());
+         auto winId = static_cast<qlonglong>(m_mainWindow->winId());
++
++#if KWINDOWSYSTEM_HAVE_X11
+         auto usertime = static_cast<qlonglong>(KUserTimestamp::userTimestamp());
++#else
++        const qlonglong usertime = 0;
++#endif
++
+         if (passwdServerClient->checkAuthInfo(&info, winId, usertime)) {
+             // at this stage we don't know if stored credentials are correct
+             // trying blindly is risky, it may block this user's account
+-- 
+2.55.0
+

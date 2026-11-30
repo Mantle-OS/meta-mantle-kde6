@@ -5,57 +5,94 @@ do_populate_lic:prepend() {
     srcdir = d.getVar('S')
     licenses_dir = os.path.join(srcdir, 'LICENSES')
 
-    # Unfortunately license text may differ in whitespace and empty lines.
+    # Unfortunately license text may differ in whitespace and empty lines. Some even seem to be wrong why I made this class in the 1st palce
     checksum_map = {
         'LGPL-2.0-only': [
             '6d2d9952d88b50a51a5c73dc431d06c7',
-            '41890f71f740302b785c27661123bff5'
+            '41890f71f740302b785c27661123bff5',
+            'da48810c4ddf8e49efa031294a26b98c',
+            'e3e049b303846e4de3eeafccf035a404'
         ],
         'LGPL-2.0-or-later': [
             '6d2d9952d88b50a51a5c73dc431d06c7',
             '65d3616852dbf7b1a6d4b53b00626032',
-            'e3e049b303846e4de3eeafccf035a404'
+            'e3e049b303846e4de3eeafccf035a404',
+            'da48810c4ddf8e49efa031294a26b98c'
         ],
         'LGPL-2.1-only': [
             'fabba2a3bfeb22a6483d44e9ae824d3f',
-            '41890f71f740302b785c27661123bff5'
+            '41890f71f740302b785c27661123bff5',
+            '147a320ed8b16b036829a0c71d424153',
+            '310c7c93cf5181c6b0cc8229a1f3c6f6'
         ],
         'LGPL-2.1-or-later': [
             '2a4f4fd2128ea2f65047ee63fbca9f68',
             '41890f71f740302b785c27661123bff5',
             '147a320ed8b16b036829a0c71d424153',
+            'c96ca6c1de8adc025adfada81d06fba5'
         ],
         'LGPL-3.0-only': [
             'c51d3eef3be114124d11349ca0d7e117',
-            '852ecadc0ac7e6f4d7144d5544a3815b'
+            '852ecadc0ac7e6f4d7144d5544a3815b',
+            '8d51f5b5fd447f7a1040c3dc9f0a8de6',
+            '1a523aee720780ffc0705c5bf17a6421'
         ],
         'LGPL-3.0-or-later': [
             'c51d3eef3be114124d11349ca0d7e117',
-            '852ecadc0ac7e6f4d7144d5544a3815b'
+            '852ecadc0ac7e6f4d7144d5544a3815b',
+            '3000208d539ec061b899bce1d9ce9404',
+            'e6a600fd5e1d9cbde2d983680233ad02',
+            '75d892af193fd5a298f724c4377d8f62',
+            '7b8fde44990707e743d3613054065137'
+
+        ],
+        'GFDL-1.2-or-later': [
+            '9f58808219e9a42ff1228309d6f83dc6'
         ],
         'GPL-2.0-only': [
-            '93e64b4a83c7e441e48bbdeeea05c977'
+            '93e64b4a83c7e441e48bbdeeea05c977',
+            '9e2385fe012386d34dcc5c9863070881',
+            '3d26203303a722dedc6bf909d95ba815'
         ],
         'GPL-2.0-or-later': [
             'fed54355545ffd980b814dab4a3b312c',
-            '9e2385fe012386d34dcc5c9863070881'
+            '9e2385fe012386d34dcc5c9863070881',
+            '93e64b4a83c7e441e48bbdeeea05c977',
+            '3d26203303a722dedc6bf909d95ba815'
         ],
         'GPL-3.0-only': [
-            '1c76c4cc354acaac30ed4d5eefea7245'
+            '1c76c4cc354acaac30ed4d5eefea7245',
+            '49fc03046e56a282c0c743b5d3a55b7c',
+            '8da5784ab1c72e63ac74971f88658166'
         ],
         'GPL-3.0-or-later': [
-            '1c76c4cc354acaac30ed4d5eefea7245'
+            '1c76c4cc354acaac30ed4d5eefea7245',
+            'f27defe1e96c2e1ecd4e0c9be8967949',
+            '988c7bb1b3fa734a42451474efb25e9c',
+            '8da5784ab1c72e63ac74971f88658166',
+            '75d892af193fd5a298f724c4377d8f62' # nothing to see here lol plasma-workspace has double the same file
         ],
         'BSD-2-Clause': [
             '63d6ee386b8aaba70b1bf15a79ca50f2',
-            'd0f280d1058e77e66264a9b9e10e6c89'
+            'd0f280d1058e77e66264a9b9e10e6c89',
+            '534956ece1a160a65f088a8f82672ef9',
+            '4e290b17e3e05732730de37b44abef90',
+            '000c37ead9822c219d89c4971eeb5163',
+            'b22a8a46d6a5b4683e5ead0113f9be1d',
+            'fea109fca5476fba8749c2d7adcf65eb'
         ],
         'BSD-3-Clause': [
             '954f4d71a37096249f837652a7f586c0',
-            '71f739ef75581cae312e8c711bcdab16'
+            '71f739ef75581cae312e8c711bcdab16',
+            'f225922a2c12dfa5218fb70c49db3ea6'
         ],
         'MIT': [
-            '38aa75cf4c4c87f018227d5ec9638d75'
+            '38aa75cf4c4c87f018227d5ec9638d75',
+            '7dda4e90ded66ab88b86f76169f28663',
+            '3912d958d00bac4a6b550f75d7c806bb',
+            '4dd71a82d66fd9e3ca0cc65b8be370c0',
+            'e267b5203c8a34cf7f21e5a2102df564',
+            '57d76440fc5c9183c79d1747d18d2410'
         ],
         'MIT-CMU': [
             '91b70218e0db8e063ed88cd532cb801d',
@@ -74,7 +111,34 @@ do_populate_lic:prepend() {
         ],
         'CC0-1.0': [
             '6fd064768b8d61c31ddd0540570fbd33',
-            '65d3616852dbf7b1a6d4b53b00626032'
+            '65d3616852dbf7b1a6d4b53b00626032',
+            '3853e2a78a247145b4aa16667736f6de',
+            '7f7884b11fed7aa844f9af18466d8d89'
+        ],
+        'CC-BY-3.0': [
+            'af446a33861613646c64c376428c205b'
+        ],
+        'CC-BY-SA-4.0': [
+            '9eb9fa51640fba9c2dbeb93fe711ae80',
+            '7130783469368ceb248a4f03e89ea4b8',
+            'b296faaab9c17d5874fd17967df54736'
+        ],
+        'FSFAP': [
+            '8955fcab4edf9b3c4d07aacf3141167b',
+            '232368338ef6dc99de71c2e05ff12176'
+        ],
+        'Artistic-2.0': [
+            '7f086b1df814d268c59965d8db41f13c'
+        ],
+        'Font-exception-2.0': [
+            '72e27d57aae0772d8c5171d2c9a43887'
+        ],
+        'ISC' : [
+            'ef10668efffb424cf750a7e712f84227'
+        ],
+        'Apache-2.0' : [
+            'c846ebb396f8b174b10ded4771514fcc',
+            '0f9cda00f501b4995fb04b5a5d896060'
         ],
     }
 

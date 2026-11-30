@@ -1,0 +1,45 @@
+From 06d27a814afd5082521199e60f3cf908d741b799 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Fri, 27 Nov 2026 00:12:30 -0600
+Subject: [PATCH] set target so versions on table and page
+
+Upstream-Status: Pending
+---
+ src/page/CMakeLists.txt  | 5 ++++-
+ src/table/CMakeLists.txt | 4 ++++
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/page/CMakeLists.txt b/src/page/CMakeLists.txt
+index 8d83d5d..e13591b 100644
+--- a/src/page/CMakeLists.txt
++++ b/src/page/CMakeLists.txt
+@@ -49,7 +49,10 @@ ecm_target_qml_sources(PlasmaSystemMonitorPage SOURCES
+ kconfig_target_kcfg_file(PlasmaSystemMonitorPage FILE systemmonitor.kcfg CLASS_NAME Configuration MUTATORS GENERATE_PROPERTIES GENERATE_MOC SINGLETON QML_REGISTRATION)
+ 
+ target_link_libraries(PlasmaSystemMonitorPage PRIVATE Qt::DBus Qt::Quick KF6::ConfigCore KF6::I18n KF6::NewStuffCore KSysGuard::Sensors KSysGuard::SensorFaces)
+-
++set_target_properties(PlasmaSystemMonitorPage PROPERTIES
++    VERSION ${PROJECT_VERSION}
++    SOVERSION 6
++)
+ install(TARGETS PlasmaSystemMonitorPage ${KDE_INSTALL_DEFAULT_ARGS})
+ install(FILES systemmonitor.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
+ 
+diff --git a/src/table/CMakeLists.txt b/src/table/CMakeLists.txt
+index 70cfdfa..d9d62cb 100644
+--- a/src/table/CMakeLists.txt
++++ b/src/table/CMakeLists.txt
+@@ -30,6 +30,10 @@ ecm_target_qml_sources(PlasmaSystemMonitorTable SOURCES
+ )
+ 
+ target_link_libraries(PlasmaSystemMonitorTable PRIVATE Qt::Quick KSysGuard::Sensors KSysGuard::ProcessCore KF6::CoreAddons KF6::ItemModels)
++set_target_properties(PlasmaSystemMonitorTable PROPERTIES
++    VERSION ${PROJECT_VERSION}
++    SOVERSION 6
++)
+ 
+ install(TARGETS PlasmaSystemMonitorTable ${KDE_INSTALL_DEFAULT_ARGS})
+ 
+-- 
+2.55.0
+

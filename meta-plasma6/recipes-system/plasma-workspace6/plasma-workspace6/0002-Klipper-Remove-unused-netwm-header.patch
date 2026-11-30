@@ -1,0 +1,28 @@
+From 9d60ea3ba23a72b5644d791d487de169caece3b1 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Sat, 28 Nov 2026 16:16:17 -0600
+Subject: [PATCH] Klipper: Remove unused netwm header
+
+The URL grabber no longer uses NETWM APIs. Remove the unused header to allow compilation without X11 support in KWindowSystem.
+
+Upstream-Status: Pending
+---
+ klipper/urlgrabber.cpp | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/klipper/urlgrabber.cpp b/klipper/urlgrabber.cpp
+index 6c51332..f043ee8 100644
+--- a/klipper/urlgrabber.cpp
++++ b/klipper/urlgrabber.cpp
+@@ -5,8 +5,6 @@
+ */
+ #include "urlgrabber.h"
+ 
+-#include <netwm.h>
+-
+ #include "klipper_debug.h"
+ #include <QFile>
+ #include <QIcon>
+-- 
+2.55.0
+
