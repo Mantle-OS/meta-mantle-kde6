@@ -1,0 +1,33 @@
+From 86677dff8b250d96a02ba1bf8c0966a7c73115f1 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 18:46:03 -0600
+Subject: [PATCH] Skip runtime Python3 module checks when cross-compiling
+
+Upstream-Status: Inappropriate [OE-specific]
+---
+ CMakeLists.txt | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bbc4aef..9f132aa 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -45,8 +45,13 @@ find_package(KF6 REQUIRED COMPONENTS Kirigami I18n CoreAddons Crash WindowSystem
+ find_package(Python3 COMPONENTS Development.Embed REQUIRED)
+ set(PYBIND11_FINDPYTHON ON)
+ find_package(pybind11 REQUIRED)
+-find_package(Ytdlp REQUIRED RUNTIME)
+-find_package(YTMusicAPI 1.10.2 REQUIRED RUNTIME)
++
++## Yocto so we dont have to make the python recipies native and nativesdk.
++if(NOT CMAKE_CROSSCOMPILING)
++    find_package(Ytdlp REQUIRED RUNTIME)
++    find_package(YTMusicAPI 1.10.2 REQUIRED RUNTIME)
++endif()
++
+ find_package(KF6KirigamiAddons 0.11.0 REQUIRED)
+ find_package(FutureSQL6 REQUIRED)
+ find_package(QCoro6 0.10.0 REQUIRED COMPONENTS Core)
+-- 
+2.55.0
+

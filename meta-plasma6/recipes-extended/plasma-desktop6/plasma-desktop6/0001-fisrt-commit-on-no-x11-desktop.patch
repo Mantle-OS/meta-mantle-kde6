@@ -1,0 +1,261 @@
+From 3ded78a201e0e7b670962e976bb1bb96d681ad1a Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Tue, 1 Dec 2026 19:19:07 -0600
+Subject: [PATCH] fisrt commit on no x11 desktop
+
+This commit disables the keyboard preview. But removes all x11.
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt                               | 23 ++++++++++++--------
+ applets/kimpanel/backend/ibus/CMakeLists.txt |  2 +-
+ applets/taskmanager/backend.h                |  1 -
+ imports/activitymanager/switcherbackend.cpp  |  2 +-
+ kcms/access/kcmaccess.cpp                    | 10 ++++++++-
+ kcms/keyboard/CMakeLists.txt                 |  8 +++++--
+ kcms/keyboard/kcm_keyboard.cpp               |  5 +++++
+ kcms/keyboard/kcm_keyboard.h                 |  3 +++
+ kcms/keyboard/tastenbrett.cpp                |  2 +-
+ kcms/keyboard/ui/LayoutDialog.qml            |  6 ++---
+ kcms/keyboard/ui/main.qml                    |  7 +++---
+ kcms/mouse/inputbackend.cpp                  |  2 ++
+ 12 files changed, 49 insertions(+), 22 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4109926..15a426a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -38,6 +38,7 @@ include(ECMConfiguredInstall)
+ 
+ option(BUILD_DOC "Whether to build the documentation" ON)
+ option(BUILD_KCM_TABLET "Build the Tablet KCM" ON)
++option(BUILD_X11 "Build X11-dependent desktop components" ON)
+ 
+ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
+     Quick
+@@ -194,13 +195,16 @@ set_package_properties(KF6Baloo PROPERTIES
+     TYPE RECOMMENDED
+ )
+ 
+-find_package(X11)
+-set_package_properties(X11 PROPERTIES
+-    DESCRIPTION "X11 libraries"
+-    URL "https://www.x.org"
+-    PURPOSE "Required for building the X11 based workspace"
+-    TYPE REQUIRED
+-)
++if(BUILD_X11)
++    find_package(X11 REQUIRED)
++    set_package_properties(X11 PROPERTIES
++        DESCRIPTION "X11 libraries"
++        URL "https://www.x.org"
++        PURPOSE "Required for building the X11 based workspace"
++        TYPE REQUIRED
++    )
++    find_package(XCB REQUIRED COMPONENTS XCB)
++endif()
+ 
+ find_package(UDev)
+ set_package_properties(UDev PROPERTIES
+@@ -210,7 +214,6 @@ set_package_properties(UDev PROPERTIES
+     TYPE OPTIONAL
+ )
+ 
+-find_package(XCB REQUIRED COMPONENTS XCB)
+ 
+ pkg_check_modules(XKBREGISTRY xkbregistry REQUIRED IMPORTED_TARGET)
+ 
+@@ -289,9 +292,11 @@ add_subdirectory(imports/activitymanager/)
+ add_subdirectory(solid-device-automounter)
+ add_subdirectory(emojier)
+ add_subdirectory(kded)
+-if(X11_FOUND)
++
++if(BUILD_X11)
+     add_subdirectory(kaccess)
+ endif()
++
+ install(FILES org.kde.plasmashell.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+ 
+ # Only link Discover to debian files in the debian world.
+diff --git a/applets/kimpanel/backend/ibus/CMakeLists.txt b/applets/kimpanel/backend/ibus/CMakeLists.txt
+index 9fba73b..f96d53e 100644
+--- a/applets/kimpanel/backend/ibus/CMakeLists.txt
++++ b/applets/kimpanel/backend/ibus/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-if(IBUS_FOUND AND GLIB2_FOUND AND GOBJECT_FOUND)
++if(IBUS_FOUND AND GLIB2_FOUND AND GOBJECT_FOUND AND BUILD_X11)
+     configure_file(config-kimpanel.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-kimpanel.h)
+     find_package(XCB COMPONENTS XCB KEYSYMS)
+ 
+diff --git a/applets/taskmanager/backend.h b/applets/taskmanager/backend.h
+index f95faee..3e8b9f3 100644
+--- a/applets/taskmanager/backend.h
++++ b/applets/taskmanager/backend.h
+@@ -13,7 +13,6 @@
+ #include <QQuickItem>
+ #include <QRect>
+ 
+-#include <netwm.h>
+ #include <qqmlregistration.h>
+ #include <qwindowdefs.h>
+ 
+diff --git a/imports/activitymanager/switcherbackend.cpp b/imports/activitymanager/switcherbackend.cpp
+index 3744bc1..e34a76b 100644
+--- a/imports/activitymanager/switcherbackend.cpp
++++ b/imports/activitymanager/switcherbackend.cpp
+@@ -28,7 +28,7 @@
+ #include <KGlobalAccel>
+ #include <KIO/PreviewJob>
+ #include <KLocalizedString>
+-#include <KWindowInfo>
++
+ #include <KWindowSystem>
+ #include <waylandtasksmodel.h>
+ #include <windowtasksmodel.h>
+diff --git a/kcms/access/kcmaccess.cpp b/kcms/access/kcmaccess.cpp
+index e304d3f..afe6d3f 100644
+--- a/kcms/access/kcmaccess.cpp
++++ b/kcms/access/kcmaccess.cpp
+@@ -311,7 +311,15 @@ void KAccessConfig::save()
+     // make kaccess reread the configuration
+     // turning a11y features off needs to be done by kaccess
+     // so run it to clear any enabled features and it will exit if it should
+-    QProcess::startDetached(QStringLiteral("kaccess"), {});
++    
++    // kaccess is only available when X11 support is built.
++    
++
++    // Reload its configuration if the executable is available.
++    const QString kaccess = QStandardPaths::findExecutable(QStringLiteral("kaccess"));
++    if (!kaccess.isEmpty()) {
++        QProcess::startDetached(kaccess, {});
++    }
+ 
+     if (shakeCursorSaveNeeded) {
+         QDBusMessage reloadMessage =
+diff --git a/kcms/keyboard/CMakeLists.txt b/kcms/keyboard/CMakeLists.txt
+index dc4b4a9..3896889 100644
+--- a/kcms/keyboard/CMakeLists.txt
++++ b/kcms/keyboard/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ add_definitions(-DTRANSLATION_DOMAIN=\"kcm_keyboard\")
+ 
+-add_subdirectory(tastenbrett)
++if(BUILD_X11)
++    add_subdirectory(tastenbrett)
++endif()
+ 
+ include_directories(${CMAKE_CURRENT_BINARY_DIR})
+ 
+@@ -88,6 +90,8 @@ if(BUILD_TESTING)
+     add_subdirectory( tests )
+ endif()
+ 
+-add_dependencies(kcm_keyboard tastenbrett)
++if(TARGET tastenbrett)
++    add_dependencies(kcm_keyboard tastenbrett)
++endif()
+ 
+ install(FILES keyboardsettings.kcfg keyboardmiscsettings.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
+diff --git a/kcms/keyboard/kcm_keyboard.cpp b/kcms/keyboard/kcm_keyboard.cpp
+index 323044d..8be57a7 100644
+--- a/kcms/keyboard/kcm_keyboard.cpp
++++ b/kcms/keyboard/kcm_keyboard.cpp
+@@ -116,6 +116,11 @@ bool KCMKeyboard::hasAccentSupport()
+     return isPlasmaIM;
+ }
+ 
++bool KCMKeyboard::previewAvailable() const
++{
++    return Tastenbrett::exists();
++}
++
+ void KCMKeyboard::requestPreview(const QString &model, const QString &layout, const QString &variant, const QString &title)
+ {
+     Tastenbrett::launch(model, layout, variant, m_xkbOptionsModel->xkbOptions().join(QLatin1Char(',')), title);
+diff --git a/kcms/keyboard/kcm_keyboard.h b/kcms/keyboard/kcm_keyboard.h
+index f4a69ed..d30f7fe 100644
+--- a/kcms/keyboard/kcm_keyboard.h
++++ b/kcms/keyboard/kcm_keyboard.h
+@@ -42,6 +42,8 @@ class KCMKeyboard final : public KQuickManagedConfigModule
+     Q_PROPERTY(XkbOptionsModel *xkbOptionsModel READ xkbOptionsModel CONSTANT)
+ 
+     Q_PROPERTY(int maxGroupCount READ maxGroupCount CONSTANT)
++    Q_PROPERTY(bool previewAvailable READ previewAvailable CONSTANT)
++
+ 
+ public:
+     KCMKeyboard(QObject *parent, const KPluginMetaData &data);
+@@ -57,6 +59,7 @@ public:
+     int maxGroupCount() const;
+ 
+     Q_INVOKABLE bool hasAccentSupport();
++    bool previewAvailable() const;
+     Q_INVOKABLE void requestPreview(const QString &model, const QString &layout, const QString &variant, const QString &title = QString());
+ 
+ public Q_SLOTS:
+diff --git a/kcms/keyboard/tastenbrett.cpp b/kcms/keyboard/tastenbrett.cpp
+index 1d656fc..2090f4e 100644
+--- a/kcms/keyboard/tastenbrett.cpp
++++ b/kcms/keyboard/tastenbrett.cpp
+@@ -29,7 +29,7 @@ QString Tastenbrett::path()
+ 
+ bool Tastenbrett::exists()
+ {
+-    return !path().isNull();
++    return !path().isEmpty();
+ }
+ 
+ void Tastenbrett::launch(const QString &model, const QString &layout, const QString &variant, const QString &options, const QString &title)
+diff --git a/kcms/keyboard/ui/LayoutDialog.qml b/kcms/keyboard/ui/LayoutDialog.qml
+index f9f3a8d..21d97a4 100644
+--- a/kcms/keyboard/ui/LayoutDialog.qml
++++ b/kcms/keyboard/ui/LayoutDialog.qml
+@@ -146,9 +146,9 @@ Kirigami.Dialog {
+     }
+ 
+     footerLeadingComponent: QQC2.Button {
+-        icon.name: "input-keyboard-virtual-symbolic"
+-        text: i18nc("@action:button", "Preview")
+-        enabled: variantView.currentIndex >= 0
++        icon.name: kcm.previewAvailable ? "input-keyboard-virtual-symbolic" : "dialog-information-symbolic"
++        text: kcm.previewAvailable ? i18nc("@action:button", "Preview") : i18nc("@action:button", "Preview unavailable")
++        enabled: kcm.previewAvailable && variantView.currentIndex >= 0
+         onClicked: kcm.requestPreview(kcm.keyboardModel, variantView.currentItem.shortName, variantView.currentItem.variantName)
+     }
+ 
+diff --git a/kcms/keyboard/ui/main.qml b/kcms/keyboard/ui/main.qml
+index 9a28cf9..671f2b0 100644
+--- a/kcms/keyboard/ui/main.qml
++++ b/kcms/keyboard/ui/main.qml
+@@ -283,9 +283,10 @@ KCM.ScrollViewKCM {
+                     separator: true
+                 },
+                 Kirigami.Action {
+-                    icon.name: "input-keyboard-virtual-symbolic"
+-                    text: i18nc("@action:button", "Preview")
+-                    Accessible.name: i18nc("@action:button accessible", "Preview")
++                    icon.name: kcm.previewAvailable ? "input-keyboard-virtual-symbolic" : "dialog-information-symbolic"
++                    text: kcm.previewAvailable ? i18nc("@action:button", "Preview") : i18nc("@action:button", "Preview unavailable")
++                    Accessible.name: text
++                    enabled: kcm.previewAvailable
+                     onTriggered: kcm.requestPreview(kcm.keyboardSettings.keyboardModel, layout, variant, variantName)
+                 },
+                 Kirigami.Action {
+diff --git a/kcms/mouse/inputbackend.cpp b/kcms/mouse/inputbackend.cpp
+index 417b758..07c090d 100644
+--- a/kcms/mouse/inputbackend.cpp
++++ b/kcms/mouse/inputbackend.cpp
+@@ -200,6 +200,8 @@ QString InputBackend::errorString() const
+     return m_errorString;
+ }
+ 
++#if __has_include(<fixx11h.h>)
+ #include <fixx11h.h>
++#endif
+ 
+ #include "moc_inputbackend.cpp"
+-- 
+2.55.0
+

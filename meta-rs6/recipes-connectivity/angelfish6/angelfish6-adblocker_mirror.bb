@@ -1,26 +1,29 @@
-# SPDX-FileCopyrightText: 2025 Joseph Mills <josephjamesmills@gmail.com>
-#
-# SPDX-License-Identifier: MIT
-SUMMARY = "adblocker for angelfish(rust)"
+SUMMARY = "Rust adblocker for angelfish(rust)"
 SECTION = "libs"
-LICENSE = "(GPL-2.0-only OR GPL-2.0-or-later OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL) AND (LGPL-2.0-only OR LGPL-2.0-or-later OR LGPL-2.1-only OR LGPL-3.0-or-later OR LicenseRef-KDE-Accepted-LGPL)"
 
-include angelfish-adblock-rs.inc
+LICENSE = "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT AND \
+    GPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND \
+    (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL) AND \
+    (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)"
+
+inherit cargo cargo-update-recipe-crates pkgconfig
+require angelfish6-adblocker-crates.inc
 inherit kde6-licenses
 
 SRC_URI:append = " \
-    ${KDE6_RS_MIRROR}/angelfish-${KDE6_RS_VERSION}.tar.xz;name=angelfish-rs \
-    file://0001-add-shared-rust-c-lib-and-also-rlib-to-crate-type.patch \
+    ${KDE6_RS_MIRROR}/angelfish-${KDE6_RS_VERSION}.tar.xz;name=angelfish-adblocker \
+    file://0001-Add-way-to-build-with-out-Corrosion.patch \
 "
-SRC_URI[angelfish-rs.sha256sum] = "0926325a19f2cc72e4a54fdacec5eb7cb15044e6129d28d1a959a706ad1c2d7c"
-S = "${WORKDIR}/angelfish-${KDE6_RS_VERSION}"
+
+SRC_URI[angelfish-adblocker.sha256sum] = "97a937d8710a2a15e63bbd7f5332fc2a3682f631c35917b4af9fed3d6919e7f4"
+
+S = "${UNPACKDIR}/angelfish-${KDE6_RS_VERSION}"
 
 CARGO_MANIFEST_PATH = "${S}/Cargo.toml"
 CARGO_INSTALL_LIBRARIES = "1"
 
 export CARGO_PROFILE_RELEASE_PANIC = "unwind"
 RUSTFLAGS:append = " -C panic=unwind"
-
 
 cargo_do_install:append() {
 
@@ -47,19 +50,14 @@ EOF
 }
 
 
-PACKAGE_BEFORE_PN:append = " ${PN}-rlib"
+PACKAGES =+ " ${PN}-rlib"
 
 FILES_SOLIBSDEV = ""    
 
-FILES:${PN}-rlib = " \
-    ${libdir}/rustlib \
-"
-
+FILES:${PN}-rlib = " ${libdir}/rustlib"
 FILES:${PN} = " \
     ${libdir}/libangelfish_adblock.so \
     ${libdir}/pkgconfig/angelfish-adblocker.pc \
 "
-
-FILES:{PN}-staticdev = ""
 
 BBCLASSEXTEND = "native"

@@ -1,36 +1,35 @@
-# SPDX-FileCopyrightText: 2024 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "KOpeningHours"
-SUMMARY = "Library for parsing and evaluating OSM opening hours expressions"
+SUMMARY = "Library for parsing and evaluating opening hours"
+DESCRIPTION = "KOpeningHours provides parsing, validation and evaluation \
+of OpenStreetMap opening hours expressions. It supports recurring time \
+intervals, date selectors, public holidays, solar events and Schema.org \
+opening hours data, together with a QML API for displaying opening times."
+BUGTRACKER = "https://bugs.kde.org/enter_bug.cgi"
 HOMEPAGE = "https://invent.kde.org/libraries/kopeninghours"
-LICENSE = "LGPL-2.0-or-later"
-LIC_FILES_CHKSUM = "file://LICENSES/LGPL-2.0-or-later.txt;md5=6d2d9952d88b50a51a5c73dc431d06c7"
+SECTION = "libs"
+
+LICENSE = "BSD-3-Clause AND CC0-1.0 AND LGPL-2.0-or-later"
 
 inherit rs6
 
-SRC_URI:append = " \
-    file://0001-update-py-install-path.patch \
+PACKAGECONFIG:append = " \
+    ki18n \
 "
 
 DEPENDS:append = " \
-    qtdeclarative6 \
+    bison-native \
+    flex-native \
+    \
+    qtdeclarative6 qtdeclarative6-native \
     \
     kholidays6 \
-    \
-    python3-native \
-    flex-native \
-    bison-native \
-    boost \
 "
 
-PACKAGECONFIG[validator-only] = "-DVALIDATOR_ONLY=ON, -DVALIDATOR_ONLY=OFF, "
-
-PACKAGECONFIG:append = " \
-    ki18n \
-    kconfig \
+EXTRA_OECMAKE:append = " \
+    -DQT_MAJOR_VERSION=6 \
+    -DVALIDATOR_ONLY=OFF \
+    -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON \
 "
 
-FILES:${PN} += " \
-    ${PYTHON_SITEPACKAGES_DIR}/PyKOpeningHours \
+RDEPENDS:${PN}-qmlplugins:append = " \
+    qtdeclarative6-qmlplugins \
 "

@@ -1,0 +1,81 @@
+From b0355f8f40690d28e68af588bd76f8c91b844110 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 19:31:11 -0600
+Subject: [PATCH] Make build-time source formatting optional
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt | 36 ++++++++++++++++++++----------------
+ 1 file changed, 20 insertions(+), 16 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 86b80db..2dff263 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -16,24 +16,24 @@ set(QT_MIN_VERSION "6.6.0")
+ 
+ include(FeatureSummary)
+ 
+-################# KDE settings #################
++option(FORMAT_SOURCES "format the code at build time" ON)
+ 
++################# KDE settings #################
+ find_package(ECM ${KF_MIN_VERSION} REQUIRED NO_MODULE)
+ 
+ # where to look first for CMake modules, before ${CMAKE_ROOT}/Modules/ is checked
+ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ECM_MODULE_PATH} ${ECM_KDE_MODULE_DIR})
+ 
++
++
+ include(ECMAddAndroidApk)
+ include(ECMAddTests)
+ include(ECMSetupVersion)
+ include(ECMGenerateHeaders)
+ include(KDEInstallDirs)
+-include(KDEClangFormat)
+ include(KDECMakeSettings)
+-include(KDEGitCommitHooks)
+ include(ECMPoQmTools)
+ include(KDECompilerSettings NO_POLICY_SCOPE)
+-include(QmlFormat.cmake)
+ 
+ ecm_setup_version(${PROJECT_VERSION}
+     VARIABLE_PREFIX KALM
+@@ -100,18 +100,22 @@ install(FILES org.kde.kalm.svg DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/s
+ feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)
+ 
+ ################# format sources #################
++if(FORMAT_SOURCES)
++    include(KDEClangFormat)
++    include(KDEGitCommitHooks)
++    include(QmlFormat.cmake)
++    file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
++        src/*.cpp src/*.h
++    )
++    kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
++    add_custom_target(clang-format-always ALL DEPENDS ${ALL_CLANG_FORMAT_SOURCE_FILES})
++    add_dependencies(clang-format-always clang-format)
+ 
+-file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
+-    src/*.cpp src/*.h
+-)
+-kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
+-add_custom_target(clang-format-always ALL DEPENDS ${ALL_CLANG_FORMAT_SOURCE_FILES})
+-add_dependencies(clang-format-always clang-format)
+-
+-kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
++    kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
+ 
+-file(GLOB_RECURSE ALL_QML_FORMAT_SOURCE_FILES src/qml/*.qml)
+-qml_format(${ALL_QML_FORMAT_SOURCE_FILES})
++    file(GLOB_RECURSE ALL_QML_FORMAT_SOURCE_FILES src/qml/*.qml)
++    qml_format(${ALL_QML_FORMAT_SOURCE_FILES})
+ 
+-add_custom_target(qml-format-always ALL DEPENDS ${ALL_QML_FORMAT_SOURCE_FILES})
+-add_dependencies(qml-format-always qml-format)
++    add_custom_target(qml-format-always ALL DEPENDS ${ALL_QML_FORMAT_SOURCE_FILES})
++    add_dependencies(qml-format-always qml-format)
++endif()
+-- 
+2.55.0
+

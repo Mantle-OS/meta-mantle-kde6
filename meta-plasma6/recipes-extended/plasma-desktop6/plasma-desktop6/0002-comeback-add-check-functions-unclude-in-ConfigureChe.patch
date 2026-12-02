@@ -1,0 +1,23 @@
+From 6a5fb7dc209f2fda15ee93e4ef80b009f59b08f7 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Tue, 1 Dec 2026 19:59:59 -0600
+Subject: [PATCH] comeback add check functions unclude in ConfigureChecks.cmake
+
+Upstream-Status: Pending
+---
+ ConfigureChecks.cmake | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/ConfigureChecks.cmake b/ConfigureChecks.cmake
+index 568274d..1ef591e 100644
+--- a/ConfigureChecks.cmake
++++ b/ConfigureChecks.cmake
+@@ -1,3 +1,5 @@
++include(CheckFunctionExists)
++include(CheckIncludeFiles)
+ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules ${CMAKE_MODULE_PATH} )
+ 
+ pkg_get_variable(XKBDIR xkeyboard-config xkb_base)
+-- 
+2.55.0
+

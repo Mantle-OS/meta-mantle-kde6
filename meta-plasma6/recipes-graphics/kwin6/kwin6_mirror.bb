@@ -20,6 +20,7 @@ LICENSE = "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT AND \
 SRC_URI:append = " \
     file://kwinrc \
     file://0001-Install-the-native-Wayland-scanner-executable.patch \
+    file://0002-Add-argument-for-kwin_wayland_wrapper-and-its-plasma.patch \
 "
 
 inherit plasma6 features_check
@@ -109,13 +110,8 @@ PACKAGECONFIG[accessibility] = "-DKWIN_BUILD_QACCESSIBILITYCLIENT=ON, -DKWIN_BUI
 
 PACKAGECONFIG[x11] = "-DKWIN_BUILD_X11=ON -DXwayland_EXECUTABLE=${bindir}/Xwayland, \
                       -DKWIN_BUILD_X11=OFF, \
-    libxcb \
-    xcb-util-cursor \
-    xcb-util-keysyms \
-    xcb-util-wm \
-    virtual/libx11 \
-    libxi \
-    xwayland , xwayland \
+    virtual/libx11 libxcb xcb-util-cursor  xcb-util-keysyms  xcb-util-wm  libxi xwayland, \
+  xwayland \
 "
 
 PACKAGECONFIG:append:class-target = " \
@@ -137,7 +133,6 @@ PACKAGECONFIG:append:class-target = " \
 OECMAKE_SOURCEPATH:class-native = "${S}/src/wayland/tools"
 EXTRA_OECMAKE:append:class-target = " \
     -DQTWAYLANDSCANNER_KDE_EXECUTABLE=${STAGING_DIR_NATIVE}/${bindir}/qtwaylandscanner_kde \
-    -DKWIN_BUILD_QACCESSIBILITYCLIENT=OFF \
 "
 
 FILES_SOLIBSDEV = ""

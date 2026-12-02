@@ -1,0 +1,55 @@
+From 09a07843ee56ed5e396bad026df45dcc0e9854d5 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Tue, 1 Dec 2026 03:40:39 -0600
+Subject: [PATCH] use HAVE_X11 in shell.cpp when using kwindowsystem
+
+Upstream-Status: Pending
+---
+ shell/shell.cpp | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/shell/shell.cpp b/shell/shell.cpp
+index 7d2ab35..e1972cc 100644
+--- a/shell/shell.cpp
++++ b/shell/shell.cpp
+@@ -28,10 +28,12 @@
+ #include <KRecentFilesAction>
+ #include <KSharedConfig>
+ #include <KStandardAction>
+-#if !defined(Q_OS_WIN) && !defined(Q_OS_OSX) && !defined(Q_OS_HAIKU)
++
++#if !defined(Q_OS_WIN) && !defined(Q_OS_OSX) && !defined(Q_OS_HAIKU) && HAVE_X11
+ #include <KStartupInfo>
+ #include <KWindowInfo>
+ #endif
++
+ #include <KToggleFullScreenAction>
+ #include <KToolBar>
+ #include <KUrlMimeData>
+@@ -445,7 +447,7 @@ bool Shell::canOpenDocs(int numDocs, int desktop)
+         return false;
+     }
+ 
+-#if !defined(Q_OS_WIN) && !defined(Q_OS_OSX) && !defined(Q_OS_HAIKU)
++#if !defined(Q_OS_WIN) && !defined(Q_OS_OSX) && !defined(Q_OS_HAIKU) && HAVE_X11
+     const KWindowInfo winfo(window()->effectiveWinId(), NET::WMDesktop);
+     if (winfo.desktop() != desktop) {
+         return false;
+@@ -740,9 +742,13 @@ void Shell::tryRaise(const QString &startupId)
+ #if !defined(Q_OS_WIN) && !defined(Q_OS_OSX) && !defined(Q_OS_HAIKU)
+     if (KWindowSystem::isPlatformWayland()) {
+         KWindowSystem::setCurrentXdgActivationToken(startupId);
+-    } else if (KWindowSystem::isPlatformX11()) {
++    }
++#if HAVE_X11
++    else if (KWindowSystem::isPlatformX11()) {
+         KStartupInfo::setNewStartupId(window()->windowHandle(), startupId.toUtf8());
+     }
++#endif
++
+ #else
+     Q_UNUSED(startupId);
+ #endif
+-- 
+2.55.0
+

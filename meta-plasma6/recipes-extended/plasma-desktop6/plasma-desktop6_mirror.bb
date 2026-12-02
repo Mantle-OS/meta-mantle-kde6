@@ -14,9 +14,14 @@ LICENSE = "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND \
     (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL) AND \
     (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)"
 
-inherit plasma6 features_check
-REQUIRED_DISTRO_FEATURES = "kde_x11 systemd"
 
+SRC_URI:append = " \
+    file://0001-fisrt-commit-on-no-x11-desktop.patch \
+    file://0002-comeback-add-check-functions-unclude-in-ConfigureChe.patch \
+"
+
+inherit plasma6 features_check
+REQUIRED_DISTRO_FEATURES = "wayland opengl pam polkit systemd"
 
 PACKAGECONFIG[kcm-tablet] = "-DBUILD_KCM_TABLET=ON, -DBUILD_KCM_TABLET=OFF, \
     libcanberra \
@@ -32,21 +37,18 @@ PACKAGECONFIG[packagekit] = "-DCMAKE_DISABLE_FIND_PACKAGE_PackageKitQt6=OFF, -DC
 PACKAGECONFIG[glib2] = ",,glib-2.0"
 PACKAGECONFIG[sddm] = "-DINSTALL_SDDM_THEME=ON,-DINSTALL_SDDM_THEME=ON"
 
-# missing scim
-PACKAGECONFIG[kim-panel] = ",,, ibus gobject-introspection"
-
-PACKAGECONFIG[x11] = ",,\
+# PACKAGECONFIG[kim-panel] = ",,, ibus gobject-introspection"
+PACKAGECONFIG[x11] = "-DBUILD_X11=ON, -DBUILD_X11=OFF, \
     libxcb \
     virtual/libx11 \
     libxkbfile \
-    xkeyboard-config \
-    libxkbcommon \
 "
 
 PACKAGECONFIG:append = " \
     kcm-tablet \
     baloo \
     sddm \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'kde_x11', 'x11', '', d)} \
 "
 
 EXTRA_OECMAKE:append = " \
@@ -54,11 +56,9 @@ EXTRA_OECMAKE:append = " \
     -DCMAKE_DISABLE_FIND_PACKAGE_KAccounts6=ON \
 "
 
-# X11 remains required upstream by tastenbrett (keyboard preview).
-# Do not gate these dependencies on kde_x11 until the source is patched.
 DEPENDS:append = " \
-    noto-color-emoji-unhinted \
-    udevb systemd \
+    xkeyboard-config \
+    libxkbcommon \
     \
     qt5compat6 \
     qtdeclarative6 qtdeclarative6-native \
@@ -68,6 +68,7 @@ DEPENDS:append = " \
     polkit-qt6-1 \
     kirigami6-addons \
     \
+    kauth6 \
     kcrash6 \
     kcmutils6 kcmutils6-native \
     knewstuff6 \
@@ -86,48 +87,69 @@ DEPENDS:append = " \
     kiconthemes6 \
     kxmlgui6 \
     ksvg6 \
+    kitemviews6 \
+    kitemmodels6 \
+    kservice6 \
+    kwindowsystem6 \
+    solid6 \
+    kded6 \
     \
+    kpipewire6 \
     plasma5support6 \
     libplasma6 \
     plasma-activities6 \
     plasma-activities-stats6 \
-    \
-    kcompletion6 \
-    kdeclarative6 \
-    kded6 \
-    kirigami6 \
-    kitemmodels6 \
-    kservice6 \
-    kwindowsystem6 \
-    qqc2-desktop-style6 \
-    solid6 \
-    \
-    ksysguard6 \
+    libksysguard6 \
+    kscreenlocker6 \
     kwin6 \
     plasma-workspace6 \
+    ${@bb.utils.contains('PACKAGECONFIG', 'x11', 'kcompletion6', '', d)} \
 "
 
 RDEPENDS:${PN}:append = " \
+    bash \
     gawk \
+    dbus-tools \
     xdg-user-dirs \
     xkeyboard-config \
+    noto-color-emoji-unhinted \
     \
     qtdeclarative6-qmlplugins \
+    qt5compat6-qmlplugins \
     \
     kirigami6-addons-qmlplugins \
     \
+    kconfig6-qmlplugins \
+    kcoreaddons6-qmlplugins \
     kcmutils6-qmlplugins \
     kdeclarative6-qmlplugins \
-    kded6 \
+    kiconthemes6-qmlplugins \
+    ki18n6-qmlplugins \
     kirigami6-qmlplugins \
     kitemmodels6-qmlplugins \
+    knewstuff6-qmlplugins \
     ksvg6-qmlplugins \
+    kwindowsystem6-qmlplugins \
     qqc2-desktop-style6-qmlplugins \
+    qqc2-desktop-style6-bin \
+    kio6-plugins \
+    kded6 kded6-bin \
     \
     kpipewire6-qmlplugins \
     libplasma6-qmlplugins \
+    plasma5support6-qmlplugins \
+    plasma-activities6-qmlplugins \
     plasma-pa6-qmlplugins \
+    kactivitymanagerd6 kactivitymanagerd6-bin \
+    kscreenlocker6-bin \
+    kscreenlocker6-qmlplugins \
+    kwin6-bin \
+    plasma-workspace6-bin \
+    plasma-workspace6-plugins \
     plasma-workspace6-qmlplugins \
+    \
+    ${@bb.utils.contains('PACKAGECONFIG', 'baloo', 'baloo6-bin baloo6-qmlplugins', '', d)} \
+    ${@bb.utils.contains('PACKAGECONFIG', 'x11', 'setxkbmap xkbcomp', '', d)} \
 "
 
 FILES:${PN}:append = " \
@@ -138,13 +160,35 @@ FILES:${PN}:append = " \
     ${KDE6_INSTALL_METAINFODIR}/org.kde.plasmashell.metainfo.xml \
     ${KDE6_INSTALL_SYSCONFDIRAUTOSTARTDIR} \
     ${datadir}/plasma \
-    ${datadir}/sddm/themes/breeze \
     ${datadir}/knsrcfiles \
     ${datadir}/kglobalaccel \
     ${datadir}/kcmkeys \
     ${datadir}/kcmmouse \
     ${datadir}/kcm_recentFiles \
     ${datadir}/kcmsolidactions \
+    ${datadir}/solid/devices \
 "
 
-FILES:${PN}-dev:remove = "${KDE6_INSTALL_METAINFODIR}"
+PACKAGES =+ "sddm-breeze-theme"
+SUMMARY:sddm-breeze-theme = "Breeze login theme for SDDM"
+DESCRIPTION:sddm-breeze-theme = "The KDE Plasma Breeze login theme for SDDM, \
+providing user authentication, session selection, keyboard layout selection, \
+virtual keyboard integration and system power controls."
+FILES:sddm-breeze-theme = " ${datadir}/sddm/themes/breeze"
+RDEPENDS:sddm-breeze-theme = " \
+    qtdeclarative6-qmlplugins \
+    qt5compat6-qmlplugins \
+    \
+    sddm \
+    \
+    breeze-icons6 \
+    kirigami6-qmlplugins \
+    \
+    breeze6 \
+    libplasma6-qmlplugins \
+    plasma-workspace6-qmlplugins \
+"
+
+RRECOMMENDS:sddm-breeze-theme = " \
+    qtvirtualkeyboard6-qmlplugins \
+"

@@ -1,0 +1,79 @@
+From 3e6d566d7e854bfac6f50675891c432fbc1ea4d0 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 04:19:40 -0600
+Subject: [PATCH] Add way to build with out Corrosion
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt            | 25 ++++++++++++++++++-------
+ src/CMakeLists.txt        |  4 +++-
+ src/rs/adblock/Cargo.toml |  2 +-
+ 3 files changed, 22 insertions(+), 9 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d356e07..f10016a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -75,13 +75,24 @@ find_package(FutureSQL6 REQUIRED)
+ find_package(QCoro6 ${QCORO_MIN_VERSION} REQUIRED COMPONENTS Core Quick Qml)
+ 
+ # For adblocker
+-find_package(Corrosion)
+-set_package_properties(Corrosion PROPERTIES
+-    TYPE RECOMMENDED
+-    PURPOSE "Required to build the builtin adblocker"
+-    DESCRIPTION "CMake scripts to seamlessly build and link to targets using cargo"
+-    URL https://github.com/AndrewGaspar/corrosion
+-)
++find_package(PkgConfig)
++pkg_check_modules(ANGELFISH QUIET IMPORTED_TARGET angelfish-adblocker)
++if(ANGELFISH_FOUND)
++    add_library(AngelfishAdblock::angelfish_adblock INTERFACE IMPORTED)
++    set_target_properties(AngelfishAdblock::angelfish_adblock PROPERTIES
++        INTERFACE_LINK_LIBRARIES "PkgConfig::ANGELFISH"
++        INTERFACE_INCLUDE_DIRECTORIES "${ANGELFISH_INCLUDE_DIRS}"
++        INTERFACE_COMPILE_OPTIONS "${ANGELFISH_CFLAGS_OTHER}"
++    )
++else()
++    find_package(Corrosion)
++    set_package_properties(Corrosion PROPERTIES
++        TYPE RECOMMENDED
++        PURPOSE "Required to build the builtin adblocker"
++        DESCRIPTION "CMake scripts to seamlessly build and link to targets using cargo"
++        URL https://github.com/AndrewGaspar/corrosion
++    )
++endif()
+ 
+ ################# Definitions to pass to the compiler #################
+ 
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 52001ae..8b1b17f 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -49,7 +49,9 @@ ecm_target_qml_sources(angelfish
+         regex-weburl/RegexWebUrl.js
+ )
+ 
+-if (Corrosion_FOUND)
++if (ANGELFISH_FOUND)
++    target_link_libraries(angelfish PRIVATE AngelfishAdblock::angelfish_adblock)
++elseif (Corrosion_FOUND)
+     add_custom_target(adblock
+         SOURCES
+         rs/adblock/Cargo.toml
+diff --git a/src/rs/adblock/Cargo.toml b/src/rs/adblock/Cargo.toml
+index c4b1ec6..b2dcecb 100644
+--- a/src/rs/adblock/Cargo.toml
++++ b/src/rs/adblock/Cargo.toml
+@@ -9,7 +9,7 @@ authors = ["Jonah Brüchert <jbb.prv@gmx.de>"]
+ edition = "2018"
+ 
+ [lib]
+-crate-type = ["staticlib"]
++crate-type = ["cdylib", "rlib", "staticlib"]
+ # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+ 
+ [build-dependencies]
+-- 
+2.55.0
+

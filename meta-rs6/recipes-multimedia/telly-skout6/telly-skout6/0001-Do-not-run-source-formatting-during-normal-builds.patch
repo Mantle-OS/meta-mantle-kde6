@@ -1,0 +1,77 @@
+From 2aea7b29085bb041f757420559195ea551b8e7f6 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 19:15:08 -0600
+Subject: [PATCH] Do not run source formatting during normal builds
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt | 37 ++++++++++++++++++++-----------------
+ 1 file changed, 20 insertions(+), 17 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 6df622c..62c8dc2 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -23,18 +23,17 @@ find_package(ECM ${KF_MIN_VERSION} REQUIRED NO_MODULE)
+ # where to look first for cmake modules, before ${CMAKE_ROOT}/Modules/ is checked
+ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ECM_MODULE_PATH} ${ECM_KDE_MODULE_DIR})
+ 
++option(FORMAT_SOURCES "Format source files at build time" ON)
++
+ include(ECMAddAndroidApk)
+ include(ECMAddTests)
+ include(ECMSetupVersion)
+ include(ECMGenerateHeaders)
+ include(ECMQmlModule)
+ include(KDEInstallDirs)
+-include(KDEClangFormat)
+ include(KDECMakeSettings)
+-include(KDEGitCommitHooks)
+ include(ECMPoQmTools)
+ include(KDECompilerSettings NO_POLICY_SCOPE)
+-include(QmlFormat.cmake)
+ 
+ ecm_setup_version(${PROJECT_VERSION}
+     VARIABLE_PREFIX TELLY_SKOUT
+@@ -109,20 +108,24 @@ endif()
+ feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)
+ 
+ ################# format sources #################
++if(FORMAT_SOURCES)
++    include(KDEClangFormat)
++    include(KDEGitCommitHooks)
++    include(QmlFormat.cmake)
++    file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
++        autotests/*.cpp autotests/*.h
++        benchmarks/*.cpp benchmarks/*.h
++        src/*.cpp src/*.h
++    )
++    kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
++    add_custom_target(clang-format-always ALL DEPENDS ${ALL_CLANG_FORMAT_SOURCE_FILES})
++    add_dependencies(clang-format-always clang-format)
+ 
+-file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
+-    autotests/*.cpp autotests/*.h
+-    benchmarks/*.cpp benchmarks/*.h
+-    src/*.cpp src/*.h
+-)
+-kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
+-add_custom_target(clang-format-always ALL DEPENDS ${ALL_CLANG_FORMAT_SOURCE_FILES})
+-add_dependencies(clang-format-always clang-format)
+-
+-kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
++    kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
+ 
+-file(GLOB_RECURSE ALL_QML_FORMAT_SOURCE_FILES src/qml/*.qml)
+-qml_format(${ALL_QML_FORMAT_SOURCE_FILES})
++    file(GLOB_RECURSE ALL_QML_FORMAT_SOURCE_FILES src/qml/*.qml)
++    qml_format(${ALL_QML_FORMAT_SOURCE_FILES})
+ 
+-add_custom_target(qml-format-always ALL DEPENDS ${ALL_QML_FORMAT_SOURCE_FILES})
+-add_dependencies(qml-format-always qml-format)
++    add_custom_target(qml-format-always ALL DEPENDS ${ALL_QML_FORMAT_SOURCE_FILES})
++    add_dependencies(qml-format-always qml-format)
++endif()
+-- 
+2.55.0
+

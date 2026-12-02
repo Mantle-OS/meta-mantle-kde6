@@ -1,0 +1,78 @@
+From 3ee484be1fe1baf8b2c847ddea8ba8ddc599f650 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 23:09:33 -0600
+Subject: [PATCH] Remove hardcoded x11 flags
+
+Upstream-Status: Pending
+---
+ src/app/CMakeLists.txt       |  1 -
+ src/app/windowcontroller.cpp | 23 ++++++++++++-----------
+ 2 files changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/src/app/CMakeLists.txt b/src/app/CMakeLists.txt
+index f2646f4..7903028 100644
+--- a/src/app/CMakeLists.txt
++++ b/src/app/CMakeLists.txt
+@@ -187,7 +187,6 @@ endif()
+ 
+ if (NOT ANDROID AND NOT WIN32 AND NOT APPLE AND NOT HAIKU)
+     target_compile_definitions(neochat PUBLIC -DHAVE_RUNNER)
+-    target_compile_definitions(neochat PUBLIC -DHAVE_X11=1)
+     target_sources(neochat PRIVATE runner.cpp)
+ 
+     if (TARGET KUnifiedPush)
+diff --git a/src/app/windowcontroller.cpp b/src/app/windowcontroller.cpp
+index 28ae924..b85e63d 100644
+--- a/src/app/windowcontroller.cpp
++++ b/src/app/windowcontroller.cpp
+@@ -7,10 +7,14 @@
+ #include <KWindowConfig>
+ 
+ #ifdef HAVE_WINDOWSYSTEM
+-#if HAVE_X11
+-#include <KStartupInfo>
++#include <config-kwindowsystem.h>
++
++#if KWINDOWSYSTEM_HAVE_X11
++  #include <KStartupInfo>
+ #endif
++
+ #include <KWindowSystem>
++#include <KWindowEffects>
+ #endif
+ 
+ #include <KSharedConfig>
+@@ -18,10 +22,6 @@
+ #include <QQuickWindow>
+ #include <QStandardPaths>
+ 
+-#ifdef HAVE_WINDOWSYSTEM
+-#include <KWindowEffects>
+-#endif
+-
+ WindowController &WindowController::instance()
+ {
+     static WindowController instance;
+@@ -65,13 +65,14 @@ void WindowController::showAndRaiseWindow(const QString &startupId)
+ 
+ #ifdef HAVE_WINDOWSYSTEM
+     if (!startupId.isEmpty()) {
+-        if (KWindowSystem::isPlatformX11()) {
+-#if HAVE_X11
+-            KStartupInfo::setNewStartupId(m_window, startupId.toUtf8());
+-#endif
+-        } else if (KWindowSystem::isPlatformWayland()) {
++	if (KWindowSystem::isPlatformWayland()) {
+             KWindowSystem::setCurrentXdgActivationToken(startupId);
+         }
++#if KWINDOWSYSTEM_HAVE_X11
++        else if (KWindowSystem::isPlatformX11()) {
++            KStartupInfo::setNewStartupId(m_window, startupId.toUtf8());
++	}
++#endif
+     }
+ 
+     KWindowSystem::activateWindow(m_window);
+-- 
+2.55.0
+

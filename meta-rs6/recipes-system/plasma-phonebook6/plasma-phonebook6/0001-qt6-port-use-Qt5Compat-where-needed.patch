@@ -1,0 +1,55 @@
+From 2fb9859c093c040a41e8fc1468f41c1ba802bc95 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 16:39:10 -0600
+Subject: [PATCH] qt6 port use Qt5Compat where needed
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt         | 2 +-
+ src/qml/Header.qml     | 3 +--
+ src/qml/RoundImage.qml | 2 +-
+ 3 files changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8fe16fc..3f202a9 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -32,7 +32,7 @@ ecm_setup_version(${RELEASE_SERVICE_VERSION}
+     VARIABLE_PREFIX PLASMAPHONEBOOK
+     VERSION_HEADER ${CMAKE_CURRENT_BINARY_DIR}/version.h
+ )
+-find_package(Qt6 ${QT_MIN_VERSION} REQUIRED NO_MODULE COMPONENTS Core Quick Test Gui Svg QuickControls2 Widgets)
++find_package(Qt6 ${QT_MIN_VERSION} REQUIRED NO_MODULE COMPONENTS Core Quick Test Gui Svg QuickControls2 Widgets Core5Compat)
+ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Kirigami People Contacts Config I18n)
+ find_package(KF6KirigamiAddons 1.0.0 REQUIRED)
+ 
+diff --git a/src/qml/Header.qml b/src/qml/Header.qml
+index 3102770..c7582ce 100644
+--- a/src/qml/Header.qml
++++ b/src/qml/Header.qml
+@@ -8,8 +8,7 @@ import QtQuick 2.6
+ import QtQuick.Controls 2.2
+ import QtQuick.Layouts 1.2
+ import org.kde.kirigami 2.4 as Kirigami
+-import QtGraphicalEffects 1.0
+-
++import Qt5Compat.GraphicalEffects
+ 
+ Rectangle {
+     id: root
+diff --git a/src/qml/RoundImage.qml b/src/qml/RoundImage.qml
+index 2d87e6b..f707dc4 100644
+--- a/src/qml/RoundImage.qml
++++ b/src/qml/RoundImage.qml
+@@ -5,7 +5,7 @@
+  * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+  */
+ import QtQuick 2.6
+-import QtGraphicalEffects 1.0
++import Qt5Compat.GraphicalEffects
+ import org.kde.kirigami 2.6 as Kirigami
+ 
+ Kirigami.Icon {
+-- 
+2.55.0
+

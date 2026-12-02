@@ -1,0 +1,29 @@
+From 37f08a5db16f828fc3d7f47b156d2e6ecd166ffb Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Tue, 1 Dec 2026 03:53:02 -0600
+Subject: [PATCH] add so version to kmediasession lib
+
+Upstream-Status: Pending
+---
+ src/kmediasession/CMakeLists.txt | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/kmediasession/CMakeLists.txt b/src/kmediasession/CMakeLists.txt
+index 30cc3bf..d8fdb0c 100644
+--- a/src/kmediasession/CMakeLists.txt
++++ b/src/kmediasession/CMakeLists.txt
+@@ -39,6 +39,11 @@ add_library(KMediaSession
+     mpris2/mpris2.cpp
+ )
+ 
++set_target_properties(KMediaSession PROPERTIES
++    SOVERSION ${RELEASE_SERVICE_VERSION_MAJOR}
++    VERSION ${RELEASE_SERVICE_VERSION}
++)
++
+ ecm_add_qml_module(kmediasessionqmlplugin URI "org.kde.kmediasession" GENERATE_PLUGIN_SOURCE)
+ target_sources(kmediasessionqmlplugin PRIVATE types.h)
+ target_link_libraries(kmediasessionqmlplugin PUBLIC KMediaSession)
+-- 
+2.55.0
+

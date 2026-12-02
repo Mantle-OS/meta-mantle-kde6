@@ -1,0 +1,62 @@
+From 8efb408d92bdb313d41fec9b61455230643128b8 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Tue, 1 Dec 2026 18:02:44 -0600
+Subject: [PATCH] Add argument for kwin_wayland_wrapper and its
+ plasma-kwin_wayland.service.in
+
+This was needed for builds that have wayland enabled but x11 is not or really no xwayland
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt                 | 8 ++++++++
+ plasma-kwin_wayland.service.in | 2 +-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4697865..ebc6fb4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -247,6 +247,7 @@ endif()
+ 
+ find_package(Canberra REQUIRED)
+ 
++
+ if (KWIN_BUILD_X11)
+     pkg_check_modules(XKBX11 IMPORTED_TARGET xkbcommon-x11 REQUIRED)
+     add_feature_info(XKBX11 XKBX11_FOUND "Required for handling keyboard events in X11 backend")
+@@ -298,6 +299,11 @@ if (KWIN_BUILD_X11)
+ 
+     # Scripts to run on XWayland startup
+     set(XWAYLAND_SESSION_SCRIPTS "/etc/xdg/Xwayland-session.d")
++    ## note the space at the start is on purpose
++    set(KWIN_WRAPPER_ARGS " --xwayland")
++else()
++    # remove the --xwayland from the args that are passed to kwin_wayland_wrapper
++    set(KWIN_WRAPPER_ARGS "")
+ endif()
+ 
+ find_package(Libinput 1.28)
+@@ -548,6 +554,8 @@ install(
+ 
+ install(EXPORT KWinTargets DESTINATION "${CMAKECONFIG_INSTALL_DIR}" FILE KWinTargets.cmake NAMESPACE KWin:: )
+ 
++
++# KWIN_WRAPPER_ARGS now handle wayland only builds
+ ecm_install_configured_files(INPUT plasma-kwin_wayland.service.in @ONLY
+             DESTINATION ${KDE_INSTALL_SYSTEMDUSERUNITDIR})
+ 
+diff --git a/plasma-kwin_wayland.service.in b/plasma-kwin_wayland.service.in
+index e04ba2e..90dca46 100644
+--- a/plasma-kwin_wayland.service.in
++++ b/plasma-kwin_wayland.service.in
+@@ -3,6 +3,6 @@ Description=KDE Wayland Compositor
+ PartOf=graphical-session.target
+ 
+ [Service]
+-ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/kwin_wayland_wrapper --xwayland
++ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/kwin_wayland_wrapper@KWIN_WRAPPER_ARGS@
+ BusName=org.kde.KWinWrapper
+ Slice=session.slice
+-- 
+2.55.0
+

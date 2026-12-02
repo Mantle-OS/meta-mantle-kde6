@@ -1,0 +1,86 @@
+From 4b3e4c36849383594867101718d88d53e6f1b622 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 23:58:30 -0600
+Subject: [PATCH] add option for building with x11
+
+Upstream-Status: Pending
+---
+ CMakeLists.txt            | 5 ++++-
+ src/dolphinmainwindow.cpp | 3 ++-
+ src/main.cpp              | 5 +++--
+ 3 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 58266d1..abf5338 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -62,11 +62,14 @@ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
+     DBus
+ )
+ 
++
++option(WITH_X11 "Enable X11 startup notification" ON)
++
+ if (Qt6Gui_VERSION VERSION_GREATER_EQUAL "6.10.0")
+     find_package(Qt6GuiPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
+ endif()
+ 
+-if (UNIX AND NOT APPLE AND NOT HAIKU)
++if (UNIX AND NOT APPLE AND NOT HAIKU AND WITH_X11)
+     set(HAVE_X11 TRUE)
+ endif()
+ 
+diff --git a/src/dolphinmainwindow.cpp b/src/dolphinmainwindow.cpp
+index c8e7e5f..dba7911 100644
+--- a/src/dolphinmainwindow.cpp
++++ b/src/dolphinmainwindow.cpp
+@@ -72,6 +72,7 @@
+ #include <KUrlComboBox>
+ #include <KUrlNavigator>
+ #include <KWindowSystem>
++#include <config-kwindowsystem.h>
+ #include <KXMLGUIFactory>
+ 
+ #include <kwidgetsaddons_version.h>
+@@ -96,7 +97,7 @@
+ 
+ #include <algorithm>
+ 
+-#if HAVE_X11
++#if HAVE_X11 && KWINDOWSYSTEM_HAVE_X11
+ #include <KStartupInfo>
+ #endif
+ 
+diff --git a/src/main.cpp b/src/main.cpp
+index 3c89f98..5c01ca6 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -26,6 +26,7 @@
+ #include <KIconTheme>
+ #include <KLocalizedString>
+ #include <KWindowSystem>
++#include <config-kwindowsystem.h>
+ 
+ #define HAVE_STYLE_MANAGER __has_include(<KStyleManager>)
+ #if HAVE_STYLE_MANAGER
+@@ -39,7 +40,7 @@
+ #include <QSessionManager>
+ #include <QTimer>
+ 
+-#if HAVE_X11
++#if HAVE_X11 && KWINDOWSYSTEM_HAVE_X11
+ #include <private/qtx11extras_p.h>
+ #endif
+ 
+@@ -195,7 +196,7 @@ int main(int argc, char **argv)
+         if (KWindowSystem::isPlatformWayland()) {
+             token = qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+         } else if (KWindowSystem::isPlatformX11()) {
+-#if HAVE_X11
++#if HAVE_X11 && KWINDOWSYSTEM_HAVE_X11
+             token = QX11Info::nextStartupId();
+ #endif
+         }
+-- 
+2.55.0
+

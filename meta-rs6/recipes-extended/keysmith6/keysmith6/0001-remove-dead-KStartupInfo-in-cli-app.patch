@@ -1,0 +1,25 @@
+From 0a81faae03c8b6a6c2bfdb246623cc58c45d33fe Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 17:51:26 -0600
+Subject: [PATCH] remove dead KStartupInfo in cli app
+
+Upstream-Status: Pending
+---
+ src/app/cli.cpp | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/app/cli.cpp b/src/app/cli.cpp
+index 36e2205..e6a726d 100644
+--- a/src/app/cli.cpp
++++ b/src/app/cli.cpp
+@@ -14,7 +14,6 @@
+ 
+ #ifdef ENABLE_DBUS_INTERFACE
+ #include <KDBusService>
+-#include <KStartupInfo>
+ #include <KWindowSystem>
+ #include <QWindow>
+ #endif
+-- 
+2.55.0
+

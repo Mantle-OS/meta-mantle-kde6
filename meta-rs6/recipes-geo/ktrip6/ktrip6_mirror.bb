@@ -1,12 +1,16 @@
-# SPDX-FileCopyrightText: 2021 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-DESCRIPTION = "Public Transport Assistance for Mobile Devices"
+SUMMARY = "Public transport journey planner"
+DESCRIPTION = "KTrip is a public transport assistant for desktop and mobile \
+devices, providing journey searches, departure boards, stop information and \
+connection details through the KPublicTransport library."
+BUGTRACKER = "https://invent.kde.org/utilities/ktrip/-/issues"
 HOMEPAGE = "https://invent.kde.org/utilities/ktrip"
-LICENSE = "GPL-2.0-only"
-LIC_FILES_CHKSUM = "file://LICENSES/GPL-2.0-only.txt;md5=93e64b4a83c7e441e48bbdeeea05c977"
+SECTION = "applications"
+LICENSE = "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND CC-BY-SA-4.0 AND (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL) AND LGPL-2.0-or-later"
 
-inherit rs6
+inherit rs6 features_check
+
+REQUIRED_DISTRO_FEATURES = "${@bb.utils.contains('DISTRO_FEATURES', 'kde_x11', 'x11', '', d)}"
+ANY_OF_DISTRO_FEATURES = "wayland kde_x11"
 
 PACKAGECONFIG:append = " \
     kconfig \
@@ -15,14 +19,34 @@ PACKAGECONFIG:append = " \
 "
 
 DEPENDS:append = " \
-    qtdeclarative6 \
+    qtdeclarative6 qtdeclarative6-native \
+    \
+    kirigami6-addons \
     \
     qqc2-desktop-style6 \
     kcrash6 \
+    kirigami6 \
+    \
     kpublictransport6 \
-    kirigami6 kirigami6-addons \
 "
 
-FILES:${PN} += " \
-    ${datadir}/metainfo \
+RDEPENDS:${PN}-bin:append = " \
+    qtdeclarative6-qmlplugins \
+    qtsvg6-plugins \
+    \
+    kirigami6-addons-qmlplugins \
+    \
+    qqc2-desktop-style6-qmlplugins \
+    kcoreaddons6-qmlplugins \
+    kirigami6-qmlplugins \
+    \
+    kpublictransport6-qmlplugins \
+"
+
+RRECOMMENDS:${PN}:append = " \
+    ca-certificates \
+"
+
+FILES:${PN}:append = " \
+    ${KDE6_INSTALL_KCFGDIR}/ktripsettings.kcfg \
 "

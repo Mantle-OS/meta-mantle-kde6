@@ -1,21 +1,30 @@
-# SPDX-License-Identifier: CC0-1.0 SPDX-FileCopyrightText: 2024 Andreas Cord-Landwehr <cordlandwehr@kde.org>
-#
-# SPDX-License-Identifier: MIT
-SUMMARY = "libkdegames"
-DESCRIPTION = "Common code and data for many KDE games"
+SUMMARY = "Common libraries and resources for KDE games"
+DESCRIPTION = "LibKDEGames provides shared functionality for KDE games, \
+including game rendering, themes, difficulty management, high scores, audio \
+playback, multiplayer networking, card decks and reusable QML components."
+BUGTRACKER = "https://bugs.kde.org/"
 HOMEPAGE = "https://invent.kde.org/games/libkdegames"
-LICENSE = "GPL-2.0-or-later"
-LIC_FILES_CHKSUM = "file://LICENSES/GPL-2.0-or-later.txt;md5=9e2385fe012386d34dcc5c9863070881"
+SECTION = "libs"
+
+LICENSE = "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND GFDL-1.2-or-later AND \
+    GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-only AND LGPL-2.0-or-later"
 
 inherit rs6
 
-PACKAGECONFIG:append = " \ 
+PACKAGECONFIG[svg-checks] = "-DBUILD_SVG_CHECKS=ON, -DBUILD_SVG_CHECKS=OFF, imagemagick-native"
+
+PACKAGECONFIG:append = " \
     kcoreaddons \
     kconfig \
+    ki18n \
 "
 
 DEPENDS:append = " \
-    qtdeclarative6 \
+    gzip-native \
+    openal-soft \
+    libsndfile1 \
+    \
+    qtdeclarative6 qtdeclarative6-native \
     qtsvg6 \
     \
     karchive6 \
@@ -27,10 +36,18 @@ DEPENDS:append = " \
     kiconthemes6 \
     knewstuff6 \
     kxmlgui6 \
-    libsndfile1 \
-    openal-soft \
 "
 
-FILES:${PN} += " \
+# Use the reproducible gzip fallback for card-deck generation.
+EXTRA_OECMAKE:append = " \
+    -DCMAKE_DISABLE_FIND_PACKAGE_7Zip=ON \
+    -DCMAKE_DISABLE_FIND_PACKAGE_svgcleaner=ON \
+"
+
+RDEPENDS:${PN}-qmlplugins:append = " \
+    qtdeclarative6-qmlplugins \
+"
+
+FILES:${PN}:append = " \
     ${datadir}/carddecks \
 "

@@ -1,0 +1,55 @@
+From 7e4495eeabfb9b54e074b66be5fd4caacc475354 Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 01:26:18 -0600
+Subject: [PATCH] FindLibGMP use pkg config for cross-compilation
+
+Upstream-Status: Pending
+---
+ cmake/FindLibGMP.cmake | 21 +++++++++++++++++----
+ 1 file changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/cmake/FindLibGMP.cmake b/cmake/FindLibGMP.cmake
+index 625bbac..787ac89 100644
+--- a/cmake/FindLibGMP.cmake
++++ b/cmake/FindLibGMP.cmake
+@@ -35,12 +35,25 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+ #=============================================================================
+ 
+-find_path(LibGMP_INCLUDE_DIRS NAMES gmp.h)
++find_package(PkgConfig QUIET)
++if(PkgConfig_FOUND)
++    pkg_check_modules(PC_LibGMP QUIET gmp)
++endif()
++
++find_path(LibGMP_INCLUDE_DIRS NAMES gmp.h
++    HINTS ${PC_LibGMP_INCLUDE_DIRS})
++
++find_library(LibGMP_LIBRARIES NAMES gmp libgmp
++    HINTS ${PC_LibGMP_LIBRARY_DIRS})
++
++
+ 
+-find_library(LibGMP_LIBRARIES NAMES gmp libgmp)
+ 
+ # Get version from gmp.h
+-if(LibGMP_INCLUDE_DIRS)
++
++if(PC_LibGMP_FOUND)
++    set(LibGMP_VERSION "${PC_LibGMP_VERSION}")
++elseif(LibGMP_INCLUDE_DIRS)
+     file(STRINGS ${LibGMP_INCLUDE_DIRS}/gmp.h _GMP_H REGEX "^#define __GNU_MP_VERSION.*$")
+     if(_GMP_H)
+         string(REGEX REPLACE "^.*__GNU_MP_VERSION[ ]+([0-9]+).*$" "\\1" LibGMP_MAJOR_VERSION "${_GMP_H}")
+@@ -49,7 +62,7 @@ if(LibGMP_INCLUDE_DIRS)
+ 
+         set(LibGMP_VERSION "${LibGMP_MAJOR_VERSION}.${LibGMP_MINOR_VERSION}.${LibGMP_PATCH_VERSION}")
+         unset(_GMP_H)
+-    else()
++    elseif(NOT CMAKE_CROSSCOMPILING OR CMAKE_CROSSCOMPILING_EMULATOR)
+         # parsing gmp.h failed, try test code instead
+         set(_gmp_version_source "
+ #include <stddef.h>
+-- 
+2.55.0
+

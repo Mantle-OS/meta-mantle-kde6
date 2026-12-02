@@ -1,0 +1,18 @@
+Subject: [PATCH] Make X11 desktop integration optional
+
+Upstream-Status: Pending
+
+Allow Unix builds with a Wayland-only KWindowSystem and Qt configuration.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -194,7 +194,8 @@
+     qt_policy(SET QTP0001 NEW)
+ endif()
+ 
+-if(NOT WIN32 AND NOT ANDROID AND NOT APPLE AND NOT HAIKU)
++option(WITH_X11 "Build X11 desktop integration" ON)
++if(WITH_X11 AND NOT WIN32 AND NOT ANDROID AND NOT APPLE AND NOT HAIKU)
+     if (Qt6Gui_VERSION VERSION_GREATER_EQUAL "6.10.0")
+         find_package(Qt6GuiPrivate ${REQUIRED_QT_VERSION} REQUIRED)
+     else()

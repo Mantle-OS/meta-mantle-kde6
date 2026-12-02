@@ -1,0 +1,39 @@
+From 47178a1b4d05337b1d862fdefda279eed90886dd Mon Sep 17 00:00:00 2001
+From: jmills <josephjamesmills@gmail.com>
+Date: Mon, 30 Nov 2026 18:09:44 -0600
+Subject: [PATCH] guard QPA native display interfaces
+
+Upstream-Status: Pending
+---
+ src/mpvrenderer.cpp | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/mpvrenderer.cpp b/src/mpvrenderer.cpp
+index 30c47c9..d3a97ed 100644
+--- a/src/mpvrenderer.cpp
++++ b/src/mpvrenderer.cpp
+@@ -107,15 +107,21 @@ mpv_render_context *MpvRenderer::createMpvRenderContext()
+ 
+     mpv_render_param display{MPV_RENDER_PARAM_INVALID, nullptr};
+ #if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID) && !defined(Q_OS_HAIKU)
++
++#if QT_CONFIG(xcb)
+     if (QGuiApplication::platformName() == QStringLiteral("xcb")) {
+         display.type = MPV_RENDER_PARAM_X11_DISPLAY;
+         display.data = qGuiApp->nativeInterface<QNativeInterface::QX11Application>()->display();
+     }
++#endif
+ 
++#if QT_CONFIG(wayland)
+     if (QGuiApplication::platformName() == QStringLiteral("wayland")) {
+         display.type = MPV_RENDER_PARAM_WL_DISPLAY;
+         display.data = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>()->display();
+     }
++#endif
++
+ #endif
+ 
+     mpv_render_param params[]{{MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
+-- 
+2.55.0
+
